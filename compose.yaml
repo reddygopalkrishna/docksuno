@@ -1,0 +1,19 @@
+name: docksuno
+services:
+  firestore:
+    image: gcr.io/google.com/cloudsdktool/google-cloud-cli@sha256:17b4e7f940db19984c051a321c32f57bf679cb7148835fd16ddc7ce2908a70d8
+    init: true
+    ports:
+      - "127.0.0.1:8085:8085"
+    volumes:
+      - ./.local/firestore:/data
+      - ./infra:/config:ro
+      - ./scripts/emulator-entrypoint.sh:/entrypoint.sh:ro
+    entrypoint: ["sh", "/entrypoint.sh"]
+    stop_signal: SIGTERM
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://127.0.0.1:8085/"]
+      interval: 3s
+      timeout: 2s
+      retries: 20

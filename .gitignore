@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+node_modules/
+dist/
+*.tsbuildinfo
+.local/
+emulator-data/
+*-debug.log
+.DS_Store
+test-results/
+playwright-report/

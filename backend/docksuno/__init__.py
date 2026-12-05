@@ -1,0 +1,1 @@
+"""DockSuno warehouse receiving prototype."""
