@@ -238,6 +238,7 @@ td small{margin-top:5px;font-size:11px;color:var(--muted)}
 .readback-text>div strong{font-size:11px;font-weight:650;color:var(--ink)}
 .readback-text>div span{margin-left:auto;font-size:11px;font-weight:500}
 .readback-text p{font-size:15px;color:var(--ink);line-height:1.85;margin-top:11px}
+.readback-text + .readback-text{margin-top:14px}
 .approval-wait,.ready-post{display:flex;align-items:center;gap:13px;padding:22px 25px;border-top:1px solid var(--warning-line);background:var(--warning-soft);color:var(--warning);flex-wrap:wrap}
 .approval-wait strong,.ready-post strong{font-size:14px;font-weight:650;color:var(--warning)}
 .approval-wait p,.ready-post p{font-size:12px;margin-top:6px;line-height:1.7;color:var(--warning)}

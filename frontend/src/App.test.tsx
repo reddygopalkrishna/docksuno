@@ -8,13 +8,13 @@ import type { Receipt } from './api';
 
 const voiceMocks=vi.hoisted(()=>({
   speak:vi.fn(()=>({stop:vi.fn()})),
-  sessions:[] as Array<{requestReadback:ReturnType<typeof vi.fn>;options:{onStatus:(s:string)=>void;onReceipt:(r:Receipt)=>void;onReadbackState:(s:'speaking'|'complete'|'interrupted')=>void}}>
+  sessions:[] as Array<{requestReadback:ReturnType<typeof vi.fn>;options:{onStatus:(s:string)=>void;onTranscript:(text:string)=>void;onReceipt:(r:Receipt)=>void;onReadbackState:(s:'speaking'|'complete'|'interrupted')=>void}}>
 }));
 vi.mock('./voice',()=>({
   browserSpeechSupported:()=>false,startBrowserRecognition:vi.fn(),speakReadback:voiceMocks.speak,
   GeminiVoiceSession:class{
     requestReadback=vi.fn();
-    constructor(public options:{onStatus:(s:string)=>void;onReceipt:(r:Receipt)=>void;onReadbackState:(s:'speaking'|'complete'|'interrupted')=>void}){voiceMocks.sessions.push(this)}
+    constructor(public options:{onStatus:(s:string)=>void;onTranscript:(text:string)=>void;onReceipt:(r:Receipt)=>void;onReadbackState:(s:'speaking'|'complete'|'interrupted')=>void}){voiceMocks.sessions.push(this)}
     async start(){this.options.onStatus('Gemini Live connected')}
     stop(){this.options.onStatus('Native voice stopped')}
   }
@@ -35,6 +35,7 @@ beforeEach(()=>{
     else if(path==='/orders')payload=[{id:'4821',supplier:'Deccan Distribution',lines:[{id:'tea',name:'Assam Tea',sku:'TEA-100',expected:100,unit:'cartons'}]}];
     else if(path==='/receipts')payload=[state];
     else if(path==='/inventory'||path==='/cases')payload=[];
+    else if(path==='/receipts/receipt-1/transcript')payload={receipt:state,interpretation:{message:'Counts checked.',changed_lines:['tea']},latency_ms:1};
     else if(path==='/receipts/receipt-1/readback'){state={...state,status:'readback_ready',readback:{token:'fresh-7',text:baseReceipt.readback!.text,completed:false}};payload=state;}
     else if(path==='/receipts/receipt-1/readback-complete'){state={...state,readback:{...state.readback!,completed:true}};payload=state;}
     else if(path==='/receipts/receipt-1/confirm'){state={...state,status:'awaiting_approval',confirmed_revision:7};payload=state;}
@@ -47,6 +48,25 @@ beforeEach(()=>{
 afterEach(()=>{cleanup();vi.unstubAllGlobals()});
 
 describe('receipt review safeguards',()=>{
+  it('never applies untouched native conversation history as a count instruction',async()=>{
+    geminiConfigured=true;state={...state,status:'draft',readback:null};
+    const user=userEvent.setup();render(<App/>);
+    await waitFor(()=>expect(screen.getByLabelText('Voice mode')).toHaveValue('gemini'));
+    await user.click(screen.getByRole('button',{name:'Start microphone'}));
+    await waitFor(()=>expect(voiceMocks.sessions).toHaveLength(1));
+    const live=voiceMocks.sessions[0];
+    await act(async()=>{live.options.onTranscript('You: Tea 98 received, 5 damaged.\nDockSuno: Five damaged.\nYou: Wait, two damaged.')});
+    await user.click(screen.getByRole('button',{name:'Stop microphone'}));
+    const apply=screen.getByRole('button',{name:'Apply counts'});
+    expect(apply).toBeDisabled();
+    expect(calls.some(c=>c.path.endsWith('/transcript'))).toBe(false);
+    const field=screen.getByLabelText('Transcript & corrections');
+    await user.clear(field);await user.type(field,'Tea 98 received, 2 damaged.');
+    expect(apply).toBeEnabled();
+    expect(field).toHaveValue('Tea 98 received, 2 damaged.');
+    await user.click(apply);
+    await waitFor(()=>expect(calls.find(c=>c.path.endsWith('/transcript'))?.body).toEqual({expected_revision:7,text:'Tea 98 received, 2 damaged.'}));
+  });
   it('defaults to Gemini when configured without manufacturing a user preference',async()=>{
     geminiConfigured=true;render(<App/>);
     const mode=await screen.findByLabelText('Voice mode');
@@ -82,6 +102,11 @@ describe('receipt review safeguards',()=>{
     expect(screen.getByLabelText('Voice mode')).toBeDisabled();
     expect(voiceMocks.speak).not.toHaveBeenCalled();
     await act(async()=>{live.options.onReadbackState('speaking')});
+    expect(screen.getByText('READING BACK')).toBeInTheDocument();
+    expect(screen.getByRole('heading',{name:'Check the spoken counts.'})).toBeInTheDocument();
+    expect(screen.getByText('Listen to the saved quantities. Confirmation unlocks after playback and microphone stop.')).toBeInTheDocument();
+    expect(screen.getByRole('button',{name:'Stop microphone'})).toHaveTextContent('Stop');
+    expect(screen.queryByText('CONNECTING VOICE')).not.toBeInTheDocument();
     expect(screen.getByRole('button',{name:'Confirm revision 7'})).toBeDisabled();
     await act(async()=>{
       live.options.onReceipt({...state,status:'readback_ready',readback:{token:'native-7',text:'Native Gemini readback',completed:true}});
@@ -134,11 +159,22 @@ describe('receipt review safeguards',()=>{
     await user.click(approve);
     await waitFor(()=>expect(calls.some(c=>c.path.endsWith('/approve')&&c.body.expected_revision===7)).toBe(true));
   });
-  it('keeps visual readback review and operator confirmation as two separate steps',async()=>{
+  it('shows saved Telugu counts while keeping visual review and confirmation separate',async()=>{
     state={...state,status:'draft',readback:null};
     const user=userEvent.setup();render(<App/>);
     const visual=await screen.findByRole('button',{name:'Review on screen'});
+    expect(screen.queryByRole('region',{name:'Telugu count review'})).not.toBeInTheDocument();
+    await user.selectOptions(screen.getByRole('combobox',{name:'Voice language'}),'te-IN');
     await waitFor(()=>expect(visual).toBeEnabled());await user.click(visual);
+    const telugu=await screen.findByRole('region',{name:'Telugu count review'});
+    expect(telugu).toHaveTextContent('తెలుగులో లెక్కలు / Telugu count review');
+    expect(telugu).toHaveTextContent('Revision 7');
+    expect(telugu).toHaveTextContent('Spoken readback is currently English. Review these saved counts in Telugu.');
+    expect(telugu).toHaveTextContent('అందినవి / Received: 98');
+    expect(telugu).toHaveTextContent('దెబ్బతిన్నవి / Damaged: 2');
+    expect(telugu).toHaveTextContent('అమ్మదగినవి / Saleable: 96');
+    expect(telugu).toHaveTextContent('విడిగా ఉంచాల్సినవి / Quarantined: 2');
+    expect(telugu).toHaveTextContent('లోటు / Missing: 2');
     const reviewed=await screen.findByRole('button',{name:'I reviewed the written counts'});
     const confirm=screen.getByRole('button',{name:'Confirm revision 7'});
     expect(confirm).toBeDisabled();

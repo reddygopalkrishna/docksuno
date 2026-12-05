@@ -93,7 +93,7 @@ def test_native_count_evidence_rejects_observed_telugu_disagreement(receipt):
     from docksuno.voice import count_evidence_error
     transcript = "టీమ్స్ 8 వచ్చాయి, 5 డ్యామేజ్ ఉన్నాయి. బిస్కెట్లు 40 వచ్చాయి, డ్యామేజ్ 0. ఈ లెక్కలు సేవ్ చెయ్."
     proposed = [{"line_id": "tea", "received": 95, "damaged": 5}, {"line_id": "biscuits", "received": 40, "damaged": 0}]
-    assert "disagree" in count_evidence_error(proposed, receipt, transcript)
+    assert count_evidence_error(proposed, receipt, transcript) is not None
     assert receipt["lines"][0]["received"] is None
 
 
@@ -106,6 +106,124 @@ def test_native_count_evidence_accepts_numbers_and_short_corrections(receipt):
     assert count_evidence_error(correction, receipt, "Tea two damaged") is None
     assert count_evidence_error(correction, receipt, "టీ రెండు డ్యామేజ్") is None
     assert count_evidence_error(correction, receipt, "") is not None
+
+
+@pytest.mark.parametrize("text", [
+    "For Assam Tea, received ninety-eight cartons, five damaged. For Butter Biscuits, received forty cartons, zero damaged.",
+    "Tea 98 received, five damaged. Biscuits 40 received zero damaged. Save both counts.",
+    "T98 received, five damaged. Biscuits 40 received zero damaged.",
+    "Chai atthanave aaye paanch kharab. Biscuits chalis aaye zero damaged.",
+    "టీ 98 వచ్చాయి ఐదు డ్యామేజ్ ఉన్నాయి. బిస్కెట్లు 40 వచ్చాయి సున్నా డ్యామేజ్ ఉన్నాయి.",
+])
+def test_native_grounded_line_count_variants(receipt, text):
+    from docksuno.voice import count_evidence_error
+    counts = [{"line_id": "tea", "received": 98, "damaged": 5}, {"line_id": "biscuits", "received": 40, "damaged": 0}]
+    assert count_evidence_error(counts, receipt, text) is None
+
+
+@pytest.mark.parametrize("text,proposals", [
+    ("Tea 30 received two damaged. Biscuits 20 received five damaged.", [{"line_id": "tea", "received": 20, "damaged": 5}]),
+    ("Tea 30 received two damaged.", [{"line_id": "tea", "received": 2, "damaged": 30}]),
+    ("Tea 98 received five damaged milk 40 received zero damaged.", [{"line_id": "tea", "received": 40, "damaged": 5}]),
+    ("98 received five damaged biscuits 40 received zero damaged.", [{"line_id": "tea", "received": 98, "damaged": 5}]),
+    ("Tea 98 received five damaged wait two damaged.", [{"line_id": "tea", "received": 98, "damaged": 5}]),
+    ("Tea maybe 98 received two damaged.", [{"line_id": "tea", "received": 98, "damaged": 2}]),
+])
+def test_native_ambiguous_or_swapped_fields_need_clarification(receipt, text, proposals):
+    from docksuno.voice import count_evidence_error
+    assert count_evidence_error(proposals, receipt, text) is not None
+
+
+def test_native_negation_is_bound_to_corrected_field(receipt):
+    from docksuno.voice import count_evidence_error
+    text = "Tea five received, two damaged, not five."
+    assert count_evidence_error([{"line_id": "tea", "received": 5, "damaged": 2}], receipt, text) is None
+    assert count_evidence_error([{"line_id": "tea", "received": 5, "damaged": 5}], receipt, text) is not None
+
+
+@pytest.mark.parametrize("text", [
+    "Assam Tea 98 cartons, 5 cartons damaged. Butter Biscuits 40 cartons, zero damaged. ఈ లెక్కలు సేవ్ చెయ్.",
+    "Tea 98 cartons damaged five. Biscuits 40 boxes damaged zero.",
+    "Assam Tea98 cartons, five damaged. Butter Biscuits40 cartons, zero damaged.",
+    "AssamTea98 cartons, five damaged. ButterBiscuits40 cartons, zero damaged.",
+    "టీ 98 కార్టన్స్, ఐదు కార్టన్స్ డ్యామేజ్. బిస్కెట్లు 40 కార్టన్స్, సున్నా డ్యామేజ్. ఈ లెక్కలు సేవ్ చెయ్.",
+    "టీ 98 కార్టన్లు వచ్చాయి, ఐదు దెబ్బతిన్నాయి. బిస్కెట్లు 40 పెట్టెలు వచ్చాయి, సున్నా దెబ్బతిన్నాయి.",
+    "అస్సాం టీ 98 కార్టన్స్ వచ్చాయి, ఐదు కార్టన్స్ డ్యామేజ్, బటర్ బిస్కెట్లు 40 కార్టన్స్ వచ్చాయి, జీరో డ్యామేజ్. ఈ లెక్కలు సేవ్ చెయ్.",
+    "టీ 98 పెట్టెలు ఐదు దెబ్బతిన్నాయి. బిస్కెట్లు 40 పెట్టెలు సున్నా దెబ్బతిన్నాయి. సరిచేసి సేవ్ చెయ్.",
+])
+def test_native_receiving_shorthand_and_telugu_units(receipt, text):
+    from docksuno.voice import count_evidence_error
+    counts = [{"line_id": "tea", "received": 98, "damaged": 5}, {"line_id": "biscuits", "received": 40, "damaged": 0}]
+    assert count_evidence_error(counts, receipt, text) is None
+
+
+@pytest.mark.parametrize("text,received,damaged", [
+    ("Tea 98 five damaged", 98, 5),  # No unit qualifies the unlabeled total.
+    ("Tea 98 cartons five damaged seven", 98, 5),
+    ("Tea expected 98 cartons five damaged", 98, 5),
+    ("Tea 98 cartons milk five damaged", 98, 5),
+    ("Tea five cartons 98 damaged", 5, 98),
+    ("Tea damaged 98 cartons five cartons", 98, 5),
+    ("Tea not 98 cartons five damaged", 98, 5),
+    ("Tea 98 cartons five damaged not five", 98, 5),
+    ("టీ 98 కార్టన్స్ ఐదు డ్యామేజ్. ఈ పాలు సేవ్ చెయ్", 98, 5),
+    ("Milk 98 cartons five damaged", 98, 5),
+    ("teapot98 cartons five damaged", 98, 5),
+    ("TEA-10098 cartons five damaged", 98, 5),
+])
+def test_native_shorthand_rejects_unsupported_or_ambiguous_totals(receipt, text, received, damaged):
+    from docksuno.voice import count_evidence_error
+    assert count_evidence_error([{"line_id": "tea", "received": received, "damaged": damaged}], receipt, text) is not None
+
+
+def test_native_shorthand_negation_can_only_retain_saved_received_total(receipt):
+    from docksuno.voice import count_evidence_error
+    counts = [{"line_id": "tea", "received": 98, "damaged": 2}]
+    text = "Assam Tea 98 cartons, two damaged, not five."
+    assert count_evidence_error(counts, receipt, text) is not None
+    receipt["lines"][0].update(received=98, damaged=5)
+    assert count_evidence_error(counts, receipt, text) is None
+    assert count_evidence_error([{"line_id": "tea", "received": 99, "damaged": 2}], receipt, text.replace("98", "99")) is not None
+
+
+def test_input_evidence_preserves_finalized_segments_and_finished_only_repeats():
+    from docksuno.voice import InputEvidence
+    evidence = InputEvidence()
+    assert evidence.observe("Tea 98 received ", False)
+    assert not evidence.observe("five damaged.", False)
+    assert not evidence.observe("Tea 98 received five damaged.", True)
+    assert not evidence.observe("Biscuits 40 received zero damaged.", True)
+    assert evidence.text == "Tea 98 received five damaged. Biscuits 40 received zero damaged."
+    evidence.response()
+    assert evidence.observe("Tea 98 received two damaged.", True)
+    assert evidence.text == "Tea 98 received two damaged."
+
+
+@pytest.mark.parametrize("code", [1011, 429, 503, "UNAVAILABLE", "RESOURCE_EXHAUSTED"])
+def test_native_transient_errors_preserve_counts_and_hide_exception_details(code):
+    from docksuno.voice import native_failure_message, NativeProviderFailure
+    cause = NativeProviderFailure(code)
+    cause.args = ("private provider credentials must never reach UI",)
+    wrapped = RuntimeError("outer private details")
+    wrapped.__cause__ = cause
+    result = native_failure_message(wrapped)
+    assert result["retryable"] is True
+    assert result["code"] == "provider_temporarily_unavailable"
+    assert "Saved counts are preserved" in result["message"]
+    assert "private" not in str(result)
+
+
+def test_native_auth_errors_are_not_marked_transient():
+    from docksuno.voice import native_failure_message, NativeProviderFailure
+    assert native_failure_message(NativeProviderFailure(401))["retryable"] is False
+
+
+def test_native_websocket_disconnect_code_is_categorized():
+    from websockets.exceptions import ConnectionClosedError
+    from websockets.frames import Close
+    from docksuno.voice import native_failure_message
+    error = ConnectionClosedError(Close(1011, "Internal error"), None)
+    assert native_failure_message(error)["retryable"] is True
 
 
 def test_native_count_disagreement_requires_new_utterance_before_retry(receipt, monkeypatch):
@@ -134,7 +252,8 @@ def test_native_count_disagreement_requires_new_utterance_before_retry(receipt, 
             checks.append(await self.agent.before_tool_callback(tool, args, None))
             yield SimpleNamespace(**{**base, "input_transcription": SimpleNamespace(text="టీ 8 వచ్చాయి, 5 డ్యామేజ్", finished=True)})
             checks.append(await self.agent.before_tool_callback(tool, args, None))
-            yield SimpleNamespace(**{**base, "input_transcription": SimpleNamespace(text="Tea 98 received five damaged", finished=False)})
+            yield SimpleNamespace(**{**base, "output_transcription": SimpleNamespace(text="Please repeat the full product name and counts.", finished=True)})
+            yield SimpleNamespace(**{**base, "input_transcription": SimpleNamespace(text="Tea 98 received five damaged", finished=True)})
             args["received"] = 98
             checks.append(await self.agent.before_tool_callback(tool, args, None))
             yield SimpleNamespace(**{**base, "turn_complete": True})
@@ -224,8 +343,11 @@ def test_mock_adk_stream_routes_audio_and_safe_interruption(receipt, monkeypatch
             assert model.api_client is model._live_api_client
             assert model._live_api_client.options["project"] == "real-voice-project"
             assert model._live_api_client.options["http_options"].api_version == "v1beta1"
+            assert "PO alias map" in kwargs["agent"].instruction
         async def close(self): pass
         async def run_live(self, **kwargs):
+            vad = kwargs["run_config"].realtime_input_config.automatic_activity_detection
+            assert vad.disabled is False and vad.prefix_padding_ms == 20 and vad.silence_duration_ms == 700
             base = dict(error_code=None, error_message=None, input_transcription=None, output_transcription=None, content=None, interrupted=False)
             yield SimpleNamespace(**{**base, "content": SimpleNamespace(parts=[SimpleNamespace(inline_data=SimpleNamespace(data=b"\x00\x00"))])})
             yield SimpleNamespace(**{**base, "interrupted": True})
@@ -361,6 +483,8 @@ def test_native_readback_needs_verified_audio_and_playback_ack(receipt, monkeypa
             queue = kwargs["live_request_queue"]
             base = dict(error_code=None, error_message=None, input_transcription=None, output_transcription=None, content=None, interrupted=False, turn_complete=False)
             await queue.get()  # Initial greeting request.
+            yield SimpleNamespace(**base)  # Connected, but greeting still busy.
+            await queue.get()  # Test supplies a harmless text event to release greeting.
             yield SimpleNamespace(**{**base, "turn_complete": True})
             await queue.get()  # Canonical readback request.
             half = len(canonical) // 2
@@ -380,6 +504,10 @@ def test_native_readback_needs_verified_audio_and_playback_ack(receipt, monkeypa
             ws.send_json({"type": "auth", "token": "operator-demo"})
             assert ws.receive_json()["message"] == "Gemini Live connecting"
             assert ws.receive_json()["message"] == "Gemini Live connected"
+            ws.send_json({"type": "readback", "expected_revision": 1})
+            assert ws.receive_json()["code"] == "readback_busy"
+            assert not completed and receipt["status"] == "draft"
+            ws.send_json({"type": "text", "text": "Finish greeting"})
             assert ws.receive_json()["type"] == "turn_complete"
             ws.send_json({"type": "readback_played", "expected_revision": 1, "token": "native-token"})
             ws.send_json({"type": "readback", "expected_revision": 1})

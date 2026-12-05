@@ -13,6 +13,11 @@ The warehouse supervisor primarily reviews discrepancies on a laptop or desktop,
 
 Ship one responsive web application; a separate installed native mobile application is outside this prototype. Cloud microphone access needs HTTPS and browser permission. Test the receiving journey at phone width and the supervisor journey at desktop width; physical-device microphone and audio tests remain separate from viewport simulation. Do not claim offline operation or universal mobile browser compatibility without verification.
 
+## Language and adoption
+English proficiency must not be an adoption requirement for receiving staff. The intended interaction uses the worker's warehouse language, including Telugu-English and Hindi-English. Owners/managers are beneficiaries; the person counting incoming goods is the primary interaction user. The hackathon's India-only eligibility does not imply that all warehouse staff share a language.
+
+The current interface and canonical verified spoken readback remain mainly English. Selecting Telugu now adds a deterministic bilingual saved-count review panel for the same revision; it does not translate the full interface or audio. Regional voice input has exploratory evidence and known failures; this is not a completed regional-language user experience. Full localized labels, comprehensible localized readback, human-language testing and noisy-dock validation are remaining acceptance gaps. Do not label an English-only recording as proof of regional usability.
+
 ## Required behavior
 - Voice input with an explicit browser-speech development mode; transcript entry and labeled scenario replay remain available when microphone recognition is unavailable.
 - Native Gemini Live adapter with server-only credentials and explicit connection/error state. Local mode is never represented as verified Gemini voice.

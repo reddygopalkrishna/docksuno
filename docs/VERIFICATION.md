@@ -1,5 +1,9 @@
 # Verification — 5 December 2026
 
+## Voice reliability update — 5 December 2026
+
+Product/field evidence validation, segmented transcripts, readiness cues, temporary-provider recovery and bounded readback-busy retries are implemented. The final release checks passed **125 backend tests and25 frontend tests**, TypeScript/Vite build and Docker build. The original fixed native set remains **3/5 complete flows**, with two provider1011 disconnections retained as failures. Separate preserved-draft recovery and final actual-barge-in/busy-readback tests passed through posting/retry/reversal. Telugu unit/shorthand support and a bilingual written review panel were added subsequently; the same regional recording still exposed90-versus98 ASR confusion and remained unconfirmed. See [VOICE_RELIABILITY.md](VOICE_RELIABILITY.md) for all attempts, exact limits and regional-language findings.
+
 ## Graphite release verification — 18:47 IST
 
 The user-selected Graphite/blue direction is applied to the actual React application. The beige canvas remains `#f4f3ef`, cards stay white, navigation is `#20242d`, and primary actions are `#355de5`. Success/approval remains green; discrepancies remain amber. Saved totals now precede input controls in DOM order, laptop voice/transcript sections share a workspace, and phone navigation/headers/count cards reflow without hiding required actions.

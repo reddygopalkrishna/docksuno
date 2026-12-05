@@ -2,9 +2,9 @@
 
 0–12s: Warehouse receiving means counting cartons, re-entering inventory and separately raising supplier claims. DockSuno ties all three to the same approved count.
 
-12–30s: Open PO 4821 and speak the tea count: “98 received, five damaged.” Show the proposed counts and untouched inventory. Correct: “Wait, two damaged.” The previous revision is visibly replaced.
+12–30s: Open PO 4821, start Gemini Live and wait for the ready prompt. Speak with the PO product name: “For Assam Tea, received ninety-eight cartons, five damaged.” Show the saved counts and untouched inventory. Correct: “Correction for Assam Tea: two damaged, not five.” The previous revision is visibly replaced. If the assistant asks to clarify, repeat the product name and counts; include that exchange honestly in the recording.
 
-30–45s: Record 40 intact biscuit cartons. Readback says 96 saleable tea cartons, two quarantined and two missing. Tap to confirm this exact revision.
+30–45s: Say “For Butter Biscuits, forty received, zero damaged.” Request readback. It must say 96 saleable tea cartons, two quarantined and two missing (136 saleable across both products). Wait for playback completion, stop the microphone, then tap confirmation for this exact revision.
 
 45–65s: Open the supervisor review, show the shortage/damage and approve. In final cloud evidence, enter via the registered Gemini Enterprise supervisor agent; label the local screen honestly when using local mode.
 

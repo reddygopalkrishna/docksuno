@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import base64
+import contextlib
 from datetime import datetime, timezone
 import json
 import os
@@ -65,6 +66,8 @@ def arguments():
     parser.add_argument("--barge-in", action="store_true", help="Send correction while the initial response is still speaking and require a provider interruption event")
     parser.add_argument("--initial-audio", type=Path, help="Optional 16kHz mono PCM16 WAV stating tea 98/5 and biscuits 40/0")
     parser.add_argument("--correction-audio", type=Path, help="Optional WAV correcting tea damage to 2")
+    parser.add_argument("--clarification-audio", type=Path, help="One explicit-name clarification WAV after an ambiguous initial turn; never silently retries")
+    parser.add_argument("--resume-receipt", help="Resume native readback of an unconfirmed LIVE-SMOKE synthetic receipt whose corrected counts are already saved")
     parser.add_argument("--audio-tail-ms", type=int, default=3000, help="Continue PCM silence after each WAV for native VAD (default 3000ms; 1000 reproduces the previous harness)")
     return parser.parse_args()
 
@@ -111,6 +114,8 @@ async def main(args) -> int:
         if health.get("database") != "firestore-emulator" and os.getenv("DOCKSUNO_SMOKE_ALLOW_CLOUD") != "1":
             raise RuntimeError("Cloud receipt writes require DOCKSUNO_SMOKE_ALLOW_CLOUD=1; emulator is the default smoke target")
         initial_audio, correction_audio = load_audio(args.initial_audio), load_audio(args.correction_audio)
+        clarification_audio = load_audio(args.clarification_audio)
+        checkpoint(fixtures={name: {"path": str(path), "sha256": __import__('hashlib').sha256(path.read_bytes()).hexdigest()} for name, path in (("initial", args.initial_audio), ("correction", args.correction_audio), ("clarification", args.clarification_audio)) if path}, clarification_used=False)
         operator = os.getenv("DOCKSUNO_OPERATOR_TOKEN", "operator-demo" if health.get("demo_auth") else "")
         supervisor = os.getenv("DOCKSUNO_SUPERVISOR_TOKEN", "supervisor-demo" if health.get("demo_auth") else "")
         if not operator or not supervisor:
@@ -125,18 +130,29 @@ async def main(args) -> int:
             return response.json()
 
         checkpoint("creating_synthetic_receipt")
-        receipt = await api("/receipts", {"po_id": "4821", "delivery_id": "LIVE-SMOKE-" + uuid4().hex[:12]})
+        if args.resume_receipt:
+            if not re.fullmatch(r"[a-f0-9]{32}", args.resume_receipt):
+                raise ValueError("Invalid synthetic receipt ID")
+            receipt = await api("/receipts/" + args.resume_receipt)
+            if not receipt["delivery_id"].startswith("LIVE-SMOKE-") or receipt["status"] not in {"draft", "readback_ready"}:
+                raise ValueError("Resume is limited to unconfirmed LIVE-SMOKE receipts")
+            if {line['line_id']: (line['received'], line['damaged']) for line in receipt['lines']} != {'tea': (98, 2), 'biscuits': (40, 0)}:
+                raise ValueError("Saved synthetic counts do not match the corrected test scenario")
+            checkpoint(resumed=True)
+        else:
+            receipt = await api("/receipts", {"po_id": "4821", "delivery_id": "LIVE-SMOKE-" + uuid4().hex[:12]})
         report["receipt_id"] = receipt["id"]
         report["delivery_id"] = receipt["delivery_id"]
         root = "/receipts/" + receipt["id"]
         ws_parts = parsed._replace(scheme="wss" if parsed.scheme == "https" else "ws", path=parsed.path + "/api/voice/live/" + receipt["id"])
         checkpoint("connecting", receipt_id=receipt["id"], delivery_id=receipt["delivery_id"])
         stage_audio = 0
+        readback_busy = False
         async with connect(urlunparse(ws_parts), max_size=2**20, open_timeout=15) as ws:
             await ws.send(json.dumps({"type": "auth", "token": operator}))
 
             async def consume_until(predicate, timeout=60):
-                nonlocal receipt, stage_audio
+                nonlocal receipt, stage_audio, readback_busy
                 deadline = time.monotonic() + timeout
                 while time.monotonic() < deadline:
                     try:
@@ -152,6 +168,8 @@ async def main(args) -> int:
                         checkpoint()
                     elif kind in {"warning", "status"}:
                         checkpoint(last_status=message.get("message"))
+                        if kind == "warning" and message.get("code") == "readback_busy":
+                            readback_busy = True
                     if kind in {"error", "readback_unverified"}:
                         raise RuntimeError(message.get("message", "Native voice failed"))
                     if kind == "interrupted":
@@ -166,6 +184,13 @@ async def main(args) -> int:
                     if kind == "metrics":
                         report["metrics"].append({k: message[k] for k in ("name", "value", "scope") if k in message})
                         checkpoint()
+                    if readback_busy and kind == "turn_complete":
+                        attempts = report.get("readback_busy_retries", 0)
+                        if attempts >= 2:
+                            raise RuntimeError("Provider remained busy after two readback retries")
+                        readback_busy = False
+                        checkpoint(readback_busy_retries=attempts + 1)
+                        await ws.send(json.dumps({"type": "readback", "expected_revision": receipt["revision"]}))
                     if predicate(message):
                         checkpoint()
                         return
@@ -191,16 +216,39 @@ async def main(args) -> int:
 
             checkpoint("waiting_for_greeting")
             await consume_until(lambda m: m.get("type") == "turn_complete" and stage_audio > 0)
-            checkpoint("sending_initial_counts")
-            await send_input("For this receipt, tea: 98 received, five damaged. Biscuits: 40 received, zero damaged. Save both line counts using your tools. Do not confirm or approve.", initial_audio)
-            checkpoint("waiting_for_initial_counts")
-            await consume_until(lambda m: counts_are(5) and stage_audio > 0 and (args.barge_in or m.get("type") == "turn_complete"))
-            checkpoint("sending_correction")
-            await send_input("Wait, correction: tea has TWO damaged cartons, not five. Received remains 98. Biscuits remain 40 received and zero damaged. Save the correction using your tool. Do not confirm or approve.", correction_audio)
-            checkpoint("waiting_for_corrected_counts")
-            await consume_until(lambda m: m.get("type") == "turn_complete" and counts_are(2) and stage_audio > 0)
-            if args.barge_in and report["interruptions"] == 0:
-                raise RuntimeError("Correction succeeded but no provider interruption event was observed; barge-in is not verified")
+            if not args.resume_receipt:
+                checkpoint("sending_initial_counts")
+                initial_task = None
+                initial_text = "For this receipt, tea: 98 received, five damaged. Biscuits: 40 received, zero damaged. Save both line counts using your tools. Do not confirm or approve."
+                if args.barge_in:
+                    # Read provider events while streaming: queued audio after an
+                    # entire silence tail does not prove the assistant is speaking.
+                    initial_task = asyncio.create_task(send_input(initial_text, initial_audio))
+                else:
+                    await send_input(initial_text, initial_audio)
+                checkpoint("waiting_for_initial_counts")
+                if clarification_audio:
+                    await consume_until(lambda m: m.get("type") == "turn_complete" and stage_audio > 0)
+                    checkpoint(first_turn_counts_correct=counts_are(5))
+                    if not counts_are(5):
+                        checkpoint("sending_explicit_clarification", clarification_used=True)
+                        await send_input("For Assam Tea: 98 received, five damaged. For Butter Biscuits: 40 received, zero damaged.", clarification_audio)
+                        checkpoint("waiting_for_clarified_counts")
+                        await consume_until(lambda m: m.get("type") == "turn_complete" and counts_are(5) and stage_audio > 0)
+                else:
+                    try:
+                        await consume_until(lambda m: counts_are(5) and stage_audio > 0 and (m.get("type") == "audio" if args.barge_in else m.get("type") == "turn_complete"))
+                    finally:
+                        if initial_task is not None:
+                            initial_task.cancel()
+                            with contextlib.suppress(asyncio.CancelledError):
+                                await initial_task
+                checkpoint("sending_correction")
+                await send_input("Wait, correction: tea has TWO damaged cartons, not five. Received remains 98. Biscuits remain 40 received and zero damaged. Save the correction using your tool. Do not confirm or approve.", correction_audio)
+                checkpoint("waiting_for_corrected_counts")
+                await consume_until(lambda m: m.get("type") == "turn_complete" and counts_are(2) and stage_audio > 0)
+                if args.barge_in and report["interruptions"] == 0:
+                    raise RuntimeError("Correction succeeded but no provider interruption event was observed; barge-in is not verified")
             checkpoint("waiting_for_native_readback")
             stage_audio = 0
             await ws.send(json.dumps({"type": "readback", "expected_revision": receipt["revision"]}))

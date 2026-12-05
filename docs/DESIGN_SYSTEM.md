@@ -108,3 +108,7 @@ The original green design underwent a targeted text contrast correction. The Gra
 When native Gemini credentials are configured, Gemini is the initial voice mode unless the user explicitly selected another mode in this browser session. Explicit choices are stored in sessionStorage; automatic defaults are not stored as user choices. Mode changes are disabled while recording or playing readback, and background configuration updates cannot switch an active session.
 
 The session note distinguishes **Gemini Developer API** from **Google Cloud (Vertex AI)** using the backend provider value. A configured provider is not labeled connected until the live connection event arrives. Developer API sessions explicitly state that they do not verify Google Cloud or Gemini Enterprise integration. Interface tests cover these distinctions and preservation of an explicit browser-voice choice after remount.
+
+## Telugu saved-count review
+
+Selecting Telugu adds a bilingual written summary when canonical readback exists. Quantities come directly from the same saved revision; no model translation changes counts. The panel explicitly states that spoken readback remains English. Phone390px layout and separate human review/confirmation were browser-checked. Full interface localization and spoken Telugu readback remain pending.

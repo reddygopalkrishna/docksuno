@@ -8,6 +8,7 @@ interface Recognition {
   onresult: ((event: SpeechEvent) => void) | null;
   onerror: ((event: { error: string }) => void) | null;
   onend: (() => void) | null;
+  onstart: (() => void) | null;
   start(): void; stop(): void; abort(): void;
 }
 type SpeechWindow = Window & { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
@@ -19,7 +20,7 @@ export function browserSpeechSupported(): boolean {
 
 export function startBrowserRecognition(options: {
   language: string; onTranscript: (text: string) => void;
-  onError: (message: string) => void; onEnd?: () => void;
+  onError: (message: string) => void; onEnd?: () => void; onReady?: () => void;
 }): { stop(): void } {
   const browser = window as SpeechWindow;
   const Constructor = browser.SpeechRecognition || browser.webkitSpeechRecognition;
@@ -40,9 +41,10 @@ export function startBrowserRecognition(options: {
   recognition.onerror = event => { if (canceled) return; options.onError(event.error === 'not-allowed'
     ? 'Microphone permission was denied. Allow microphone access or use transcript entry.'
     : `Browser speech could not finish (${event.error}). Please try again or type the counts.`); };
+  recognition.onstart = () => { if (!canceled) options.onReady?.(); };
   recognition.onend = () => options.onEnd?.();
   recognition.start();
-  return { stop: () => { canceled = true; recognition.onresult = null; recognition.onerror = null; recognition.abort(); } };
+  return { stop: () => { canceled = true; recognition.onresult = null; recognition.onerror = null; recognition.onstart = null; recognition.abort(); } };
 }
 
 export function speakReadback(text: string, options: {
@@ -87,6 +89,40 @@ function downsamplePCM(input: Float32Array, sampleRate: number): Uint8Array {
   return bytes;
 }
 
+type TranscriptSpeaker = 'operator' | 'assistant';
+type TranscriptEntry = { speaker: TranscriptSpeaker; segments: string[]; partial: string };
+
+/** ADK sends text deltas and then a finished full segment. Final text replaces
+ * that segment's deltas; it must not be appended to the same words twice. */
+export class NativeTranscriptBuffer {
+  private entries: TranscriptEntry[] = [];
+  private active = new Map<TranscriptSpeaker, TranscriptEntry>();
+
+  append(speaker: TranscriptSpeaker, text: string, finished = false): string {
+    if (!text) return this.render();
+    let entry = this.active.get(speaker);
+    if (!entry) {
+      entry = { speaker, segments: [], partial: '' };
+      this.active.set(speaker, entry);
+      this.entries.push(entry);
+    }
+    if (finished) {
+      entry.segments.push(text);
+      entry.partial = '';
+    } else entry.partial += text;
+    return this.render();
+  }
+
+  endTurn(): void { this.active.clear(); }
+  reset(): void { this.entries = []; this.active.clear(); }
+  private render(): string {
+    return this.entries.map(entry => {
+      const text = [...entry.segments, entry.partial].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+      return `${entry.speaker === 'assistant' ? 'DockSuno' : 'You'}: ${text}`;
+    }).join('\n');
+  }
+}
+
 export type VoiceMetric = { name: string; value: number; scope: string; model?: string; provider?: string };
 type NativeOptions = {
   receiptId: string; token: string; onReceipt: (receipt: Receipt) => void;
@@ -109,17 +145,26 @@ export class GeminiVoiceSession {
   private stopped = false;
   private latestRevision = 0;
   private providerIdle = false;
+  private transcripts = new NativeTranscriptBuffer();
+  private readyReported = false;
   private requestedReadback: number | null = null;
-  private readback: { token: string; revision: number; audioEnded: boolean } | null = null;
+  private readbackRequestInFlight = false;
+  private readbackSendAttempts = 0;
+  private readback: { token: string; revision: number; audioEnded: boolean; acknowledged: boolean } | null = null;
   constructor(private options: NativeOptions) {}
 
   async start(): Promise<void> {
     this.stopped = false;
+    this.transcripts.reset();
+    this.readyReported = false;
+    this.providerIdle = false;
+    this.options.onStatus('Requesting microphone access…');
     try {
       this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
       if (this.stopped) { this.stream.getTracks().forEach(track => track.stop()); this.stream = undefined; return; }
       this.context = new AudioContext();
       await this.context.resume();
+      if (this.stopped) { this.cleanupAudio(); return; }
     } catch (error) {
       this.cleanupAudio();
       throw error;
@@ -136,14 +181,36 @@ export class GeminiVoiceSession {
       let message: { type: string; [key: string]: unknown };
       try { message = JSON.parse(event.data); } catch { this.options.onError('Received an invalid voice message.'); return; }
       if (message.type === 'status') {
+        if (message.message === 'Gemini Live connected') {
+          try {
+            if (!this.startCapture()) return;
+          } catch {
+            this.options.onError('The microphone could not begin streaming. Stop voice and try again, or enter the counts.');
+            this.cleanupAudio();
+            return;
+          }
+        }
         this.options.onStatus(String(message.message));
-        if (message.message === 'Gemini Live connected') this.startCapture();
       } else if (message.type === 'error') this.options.onError(String(message.message));
-      else if (message.type === 'warning') this.options.onStatus(String(message.message));
-      else if (message.type === 'transcript') { if (message.speaker === 'operator') this.providerIdle = false; this.options.onTranscript(`${message.speaker === 'assistant' ? 'DockSuno' : 'You'}: ${message.text}`); }
+      else if (message.type === 'warning') {
+        if (message.code === 'readback_busy' && this.requestedReadback !== null) {
+          this.providerIdle = false;
+          this.readbackRequestInFlight = false;
+          if (this.readbackSendAttempts >= 3) {
+            this.cancelReadback();
+            this.options.onStatus('Gemini is still responding. Wait for it to finish, then tap Read back counts again.');
+          } else this.options.onStatus('Readback queued until the current Gemini response finishes');
+        } else this.options.onStatus(String(message.message));
+      }
+      else if (message.type === 'transcript') {
+        const speaker = message.speaker === 'assistant' ? 'assistant' : 'operator';
+        if (speaker === 'operator') this.providerIdle = false;
+        if (typeof message.text === 'string') this.options.onTranscript(this.transcripts.append(speaker, message.text, message.finished === true));
+      }
       else if (message.type === 'receipt') {
         const receipt = message.receipt as Receipt;
         if (receipt.id === this.options.receiptId && receipt.revision >= this.latestRevision) {
+          if (this.requestedReadback !== null && receipt.revision !== this.requestedReadback) this.cancelReadback();
           if (this.readback && (receipt.revision !== this.readback.revision || receipt.readback?.token !== this.readback.token)) this.cancelReadback();
           this.latestRevision = receipt.revision;
           this.options.onReceipt(receipt);
@@ -153,11 +220,16 @@ export class GeminiVoiceSession {
         this.options.onMetrics?.(metric);
         if (metric.name === 'connection_to_first_audio_ms') this.options.onStatus(`Gemini Live connected · first audio ${Math.round(metric.value)} ms from connection`);
       }
-      else if (message.type === 'interrupted') { this.providerIdle = false; this.cancelReadback(); this.cancelPlayback(); this.options.onInterrupted(); }
+      else if (message.type === 'interrupted') { this.transcripts.endTurn(); this.providerIdle = false; this.cancelReadback(); this.cancelPlayback(); this.options.onInterrupted(); }
       else if (message.type === 'readback_start') {
         const receipt = message.receipt as Receipt;
+        if (!receipt.readback || receipt.id !== this.options.receiptId || receipt.revision < this.latestRevision) return;
+        this.requestedReadback = null;
+        this.readbackRequestInFlight = false;
+        this.readbackSendAttempts = 0;
+        if (this.readback?.token === receipt.readback.token && this.readback.revision === receipt.revision) return;
         this.cancelPlayback();
-        if (receipt.readback) this.readback = { token: receipt.readback.token, revision: receipt.revision, audioEnded: false };
+        this.readback = { token: receipt.readback.token, revision: receipt.revision, audioEnded: false, acknowledged: false };
         this.options.onReadbackState?.('speaking');
       } else if (message.type === 'readback_audio_end') {
         const pending = this.readback;
@@ -165,17 +237,20 @@ export class GeminiVoiceSession {
           pending.audioEnded = true;
           this.acknowledgeReadbackPlayback();
         }
-      } else if (message.type === 'readback_complete') { this.readback = null; this.options.onReadbackState?.('complete'); }
+      } else if (message.type === 'readback_complete') { this.readback = null; this.options.onReadbackState?.('complete'); this.reportReadyAfterGreeting(); }
       else if (message.type === 'readback_unverified') { this.cancelReadback(); this.options.onStatus(String(message.message)); }
       else if (message.type === 'turn_complete') {
+        this.transcripts.endTurn();
         this.providerIdle = true;
         this.options.onTurnComplete?.();
         if (this.requestedReadback !== null) this.sendReadbackRequest();
+        this.reportReadyAfterGreeting();
       } else if (message.type === 'audio') { this.providerIdle = false; this.playAudio(String(message.data), Number(message.sample_rate || 24000)); }
     };
   }
-  private startCapture(): void {
-    if (!this.context || !this.stream || this.processor || this.stopped) return;
+  private startCapture(): boolean {
+    if (this.stopped || !this.context || !this.stream) return false;
+    if (this.processor) return true;
     this.source = this.context.createMediaStreamSource(this.stream);
     // A small zero-gain sink keeps processing alive without playing microphone audio.
     // ScriptProcessor is broadly supported for this prototype; an AudioWorklet is the production migration.
@@ -187,6 +262,7 @@ export class GeminiVoiceSession {
       this.socket.send(JSON.stringify({ type: 'audio', data: toBase64(bytes) }));
     };
     this.source.connect(this.processor); this.processor.connect(this.silent); this.silent.connect(this.context.destination);
+    return true;
   }
   private playAudio(base64: string, sampleRate: number): void {
     if (!this.context || this.stopped) return;
@@ -200,31 +276,44 @@ export class GeminiVoiceSession {
     const startAt = Math.max(this.context.currentTime, this.nextPlaybackAt);
     this.nextPlaybackAt = startAt + audio.duration;
     this.playback.push(source);
-    source.onended = () => { this.playback = this.playback.filter(item => item !== source); source.disconnect(); this.acknowledgeReadbackPlayback(); };
+    source.onended = () => { this.playback = this.playback.filter(item => item !== source); source.disconnect(); this.acknowledgeReadbackPlayback(); this.reportReadyAfterGreeting(); };
     source.start(startAt);
+  }
+  private reportReadyAfterGreeting(): void {
+    // Capture starts at connection for barge-in. The UI speak-now cue waits
+    // until the first model turn AND its scheduled audio have finished.
+    if (this.readyReported || this.stopped || !this.processor || !this.providerIdle || this.playback.length || this.readback || this.requestedReadback !== null) return;
+    this.readyReported = true;
+    this.options.onStatus('Ready for your counts');
   }
   requestReadback(expectedRevision: number): void {
     if (this.stopped || !Number.isInteger(expectedRevision)) return;
+    if (this.readback || this.requestedReadback !== null) return;
     this.requestedReadback = expectedRevision;
+    this.readbackSendAttempts = 0;
     if (this.providerIdle) this.sendReadbackRequest();
     else this.options.onStatus('Readback queued until the current Gemini response finishes');
   }
   private sendReadbackRequest(): void {
-    if (!this.socket || this.socket.readyState !== WebSocket.OPEN || this.requestedReadback === null) return;
+    if (this.stopped || !this.providerIdle || this.readbackRequestInFlight || !this.socket || this.socket.readyState !== WebSocket.OPEN || this.requestedReadback === null) return;
     const revision = this.requestedReadback;
-    this.requestedReadback = null;
+    // Keep the revision queued until the server acknowledges readback_start.
+    // An intermediate provider turn can otherwise race its readback_busy guard.
+    this.readbackRequestInFlight = true;
+    this.readbackSendAttempts += 1;
     this.providerIdle = false;
-    this.cancelReadback(); this.cancelPlayback();
     this.socket.send(JSON.stringify({ type: 'readback', expected_revision: revision }));
   }
   private acknowledgeReadbackPlayback(): void {
-    if (!this.readback?.audioEnded || this.playback.length || this.stopped || !this.socket || this.socket.readyState !== WebSocket.OPEN) return;
+    if (!this.readback?.audioEnded || this.readback.acknowledged || this.playback.length || this.stopped || !this.socket || this.socket.readyState !== WebSocket.OPEN) return;
     this.socket.send(JSON.stringify({ type: 'readback_played', expected_revision: this.readback.revision, token: this.readback.token }));
     // Prevent repeated acknowledgements; the server emits readback_complete only after its revision/token check.
-    this.readback.audioEnded = false;
+    this.readback.acknowledged = true;
   }
   private cancelReadback(): void {
     this.requestedReadback = null;
+    this.readbackRequestInFlight = false;
+    this.readbackSendAttempts = 0;
     if (this.readback) this.options.onReadbackState?.('interrupted');
     this.readback = null;
   }
