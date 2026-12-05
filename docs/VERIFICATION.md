@@ -1,5 +1,50 @@
 # Verification — 5 December 2026
 
+## Graphite release verification — 18:47 IST
+
+The user-selected Graphite/blue direction is applied to the actual React application. The beige canvas remains `#f4f3ef`, cards stay white, navigation is `#20242d`, and primary actions are `#355de5`. Success/approval remains green; discrepancies remain amber. Saved totals now precede input controls in DOM order, laptop voice/transcript sections share a workspace, and phone navigation/headers/count cards reflow without hiding required actions.
+
+### Regression checks
+
+- 84 backend tests and 14 frontend tests passed; final TypeScript/Vite production build passed.
+- Browser viewports requested: 320, 390, 768 and 1440 pixels. With the browser's existing zoom, effective CSS widths were 291, 354, 698 and 1309. No page-wide horizontal overflow at these widths. The narrowest phone workflow labels were adjusted to wrap and the PO header no longer splits its identifier.
+- Fresh targeted computed-colour audits found zero failing enabled-text instances on laptop and narrow-phone receiving screens. This excludes disabled controls and is not a complete accessibility audit.
+- Phone approval controls and numeric fields measured approximately 48px tall; count field text is 17px. Mobile selectors/text fields are at least 16px to avoid automatic iOS focus zoom. Physical iOS behavior is still unverified.
+- Unsaved count edits blocked readback and confirmation. Restoring the saved value restored readback availability. Settings opened and closed with Escape, returning focus to its trigger.
+- No browser console errors observed. Browser automation had a selector-focus failure pressing Escape on the nonfocusable dialog itself; ordinary keyboard Escape closed it correctly. This was an automation issue, not an application error.
+
+### Actual browser workflow
+
+Synthetic delivery `GRAPHITE-LAPTOP-E2E-01`, receipt `3644f048b9af4c78b7fd7f3a92002561`:
+
+1. Transcript sample buttons recorded tea 98/5 and biscuits 40/0, then corrected tea damage to 2 (revision 3). Tea showed 96 saleable, 2 quarantined, 2 missing; aggregate saleable was 136 including biscuits.
+2. Real Gemini native readback was interrupted. Revision advanced to 4 and confirmation remained blocked.
+3. Repeated native readback completed through actual browser playback at 18:40:59 IST. Confirmation remained disabled while the microphone session was active. Stopping it enabled the separate confirmation tap.
+4. Supervisor returned revision 4 for recount. Revision 5 required fresh readback and confirmation; the prior review did not authorize approval.
+5. Native readback completed again, followed by explicit operator confirmation and supervisor approval of revision 5 on the phone layout.
+6. Posting produced `RCV-3644F048B9` / `CASE-3644F048B9`. Retry retained the same IDs and quantities.
+7. Audited reversal restored the prior balances: tea 96 saleable/2 quarantined, biscuits 40/0, rice 0/0. These prior balances belong to an earlier retained demo receipt; this test made no net stock contribution.
+
+Evidence: `.local/graphite-browser-e2e.json`, `.local/design/graphite-laptop.jpg`, `.local/design/graphite-phone.jpg`. The UI remains on unconfirmed draft `GRAPHITE-PHONE-REVIEW-01` with corrected counts and microphone stopped. This browser journey used sample transcript input plus real native output; it is not a human-microphone recognition test.
+
+### Real PCM speech regression and harness correction
+
+Five exploratory provider sessions were run after the theme change. Preserve the failures alongside the success:
+
+| Input/control | Outcome | Evidence |
+|---|---|---|
+| Original short-name English fixture | Initial product name missed; proposed line swap rejected; draft unchanged | `graphite-live-english-result.json` |
+| Same fixture, fresh session | Same safe failure; no stock posting | `graphite-live-english-retry.json` |
+| Original speech plus 800ms leading silence | Transcript fused name/count as `T98`; evidence guard rejected unsupported numeric interpretation | `graphite-live-onset800-result.json` |
+| Explicit full product names, original 1s trailing silence | No input transcription before bounded timeout | `graphite-live-clarified-result.json` |
+| Same explicit-name speech, 3s trailing silence | Complete native correction/readback/confirmation/approval/post/retry/reversal | `graphite-live-clarified-longtail-result.json` |
+
+The successful run posted and reversed `RCV-C325A625E8` (receipt `c325a625e8ba4bffa193aef533212888`). It returned 2,579,044 audio bytes; connection-to-first-greeting-audio was 1521.4ms. Native readback and final 98 received/2 damaged tea counts were verified. This was **1 complete flow in 5 adaptive exploratory sessions**, not an accuracy estimate or the planned 24-case evaluation.
+
+The controlled long-tail run supports a fixture turn-end sensitivity: the harness stopped sending audio after only one second of silence, whereas the browser microphone streams continuously. `verify_live.py` now exposes bounded `--audio-tail-ms`, defaults to 3000, and records it in future reports; `--audio-tail-ms 1000` reproduces the old setting. The successful controlled run predates that reporting field and used WAVs containing an additional 2s tail plus the old harness's 1s. Its payload was checked byte-for-byte against unextended fixtures plus the new default. Exact experiment metadata is in `.local/graphite-clarified-longtail-experiment.json`.
+
+No backend approval, transaction, voice transport or evidence safeguards were weakened. Short/ambiguous item-name recognition is still unreliable. Human microphone/noise testing, the 24-case pilot, Google Cloud deployment and Gemini Enterprise integration remain outstanding.
+
 ## Automated checks
 - 84 Python tests passed against the real Firestore emulator or explicitly mocked voice transport, including deployment preparation, request bounds, multi-line voice tools and transcript-evidence safeguards.
 - 14 frontend tests passed, covering interface safeguards, settings keyboard access, actual environment labels, native readback routing, stale callbacks, voice cleanup and provider-mode preference handling.

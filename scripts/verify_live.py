@@ -5,6 +5,9 @@ Run with the backend venv. Default/--check only inspects the running local API.
 --run intentionally contacts the configured Gemini provider through the backend.
 Credentials and app tokens are read from environment, never command-line flags.
 Optional --initial-audio and --correction-audio accept 16kHz mono PCM16 WAVs.
+The harness keeps streaming silence after each fixture so native VAD can end
+the turn, matching an idle microphone. Override --audio-tail-ms to reproduce
+the older 1000ms behavior; reports record the exact padding used.
 Text mode proves native output/tool execution, not microphone recognition.
 The test posts and reverses its own synthetic receipt, keeping net stock unchanged.
 """
@@ -62,6 +65,7 @@ def arguments():
     parser.add_argument("--barge-in", action="store_true", help="Send correction while the initial response is still speaking and require a provider interruption event")
     parser.add_argument("--initial-audio", type=Path, help="Optional 16kHz mono PCM16 WAV stating tea 98/5 and biscuits 40/0")
     parser.add_argument("--correction-audio", type=Path, help="Optional WAV correcting tea damage to 2")
+    parser.add_argument("--audio-tail-ms", type=int, default=3000, help="Continue PCM silence after each WAV for native VAD (default 3000ms; 1000 reproduces the previous harness)")
     return parser.parse_args()
 
 
@@ -77,6 +81,8 @@ def load_audio(path: Path | None) -> bytes | None:
 
 
 async def main(args) -> int:
+    if not 0 <= args.audio_tail_ms <= 5000:
+        raise ValueError("--audio-tail-ms must be between 0 and 5000")
     base = os.getenv("DOCKSUNO_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
     parsed = urlparse(base)
     if parsed.username or parsed.password or parsed.query or parsed.fragment:
@@ -84,7 +90,7 @@ async def main(args) -> int:
     if parsed.scheme not in {"http", "https"} or (parsed.scheme != "https" and parsed.hostname not in {"localhost", "127.0.0.1", "::1"}):
         raise ValueError("Use HTTPS for a remote DockSuno endpoint")
     report = REPORT
-    report.update({"verified_at": datetime.now(timezone.utc).isoformat(), "provider_verified": False, "native_microphone_verified": False, "input_mode": "audio_fixtures" if args.initial_audio and args.correction_audio else "text_or_mixed", "metrics": [], "audio_bytes": 0, "interruptions": 0, "workflow_verified": False, "transcripts": [], "event_counts": {}})
+    report.update({"verified_at": datetime.now(timezone.utc).isoformat(), "provider_verified": False, "native_microphone_verified": False, "input_mode": "audio_fixtures" if args.initial_audio and args.correction_audio else "text_or_mixed", "audio_tail_ms": args.audio_tail_ms, "metrics": [], "audio_bytes": 0, "interruptions": 0, "workflow_verified": False, "transcripts": [], "event_counts": {}})
     checkpoint("preflight")
     async with httpx.AsyncClient(base_url=base, timeout=20) as http:
         health_response = await http.get("/api/health")
@@ -174,7 +180,7 @@ async def main(args) -> int:
                     return
                 # Stream fixture at realtime pace and append silence so VAD can finish.
                 checkpoint(last_input_mode="audio_fixture", last_input_bytes=len(audio), last_input_duration_seconds=round(len(audio)/32000, 2))
-                payload = audio + b"\0" * (16000 * 2)
+                payload = audio + b"\0" * (32 * args.audio_tail_ms)
                 for offset in range(0, len(payload), 1280):
                     await ws.send(json.dumps({"type": "audio", "data": base64.b64encode(payload[offset:offset+1280]).decode()}))
                     await asyncio.sleep(0.04)
@@ -228,7 +234,7 @@ async def main(args) -> int:
         reversed_receipt = await api(root + "/reverse", {"expected_revision": receipt["revision"], "reason": "Automated synthetic Live smoke test completed; reverse its stock movements", "idempotency_key": "live-smoke-reverse"}, role="supervisor")
         report["reversed"] = reversed_receipt["status"] == "reversed"
         report["limitations"] = ["Actual microphone capture and acoustic noise performance require a separate device test", "Automated API review simulates human actions", "Synthetic test receipt and audit records remain visible"]
-        checkpoint("complete", verified=True)
+        checkpoint("complete", verified=True, final_receipt={"id": reversed_receipt["id"], "revision": reversed_receipt["revision"], "status": reversed_receipt["status"]})
         print(json.dumps(report, indent=2))
         return 0
 
