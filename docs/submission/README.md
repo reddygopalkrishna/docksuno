@@ -17,7 +17,7 @@ The 6 December release passed 172 automated tests: 147 backend and 25 frontend. 
 
 Verified public repository: https://github.com/reddygopalkrishna/docksuno
 
-Temporary prototype: https://gale-stewart-pole-creature.trycloudflare.com (local sandbox through Cloudflare; host must stay online). The video link remains pending. Google Cloud deployment and Gemini Enterprise registration remain explicit unverified milestones. Nothing in this folder establishes that Hack2skill received the final submission or that a LinkedIn post was published.
+Temporary prototype: https://gale-stewart-pole-creature.trycloudflare.com (local sandbox through Cloudflare; host must stay online). The [video page with English captions](https://reddygopalkrishna.github.io/docksuno/) is live and anonymous playback was verified. Google Cloud deployment and Gemini Enterprise registration remain explicit unverified milestones. Nothing in this folder establishes that Hack2skill received the final submission or that a LinkedIn post was published.
 
 ## Template and validation
 

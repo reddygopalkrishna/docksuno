@@ -9,9 +9,10 @@ Deadline: 6 December 2026, 11:59 PM IST.
 - [ ] Actual Google Cloud Gemini Live audio session with exact model recorded.
 - [ ] Cloud Run prototype URL and Cloud Firestore smoke test.
 - [ ] ADK supervisor hosted on Agent Runtime and registered in Gemini Enterprise.
-- [ ] Public GitHub repository with setup and integration limitations.
-- [ ] Accessible 1–2 minute video showing interruption, corrected quantities, tap confirmation, supervisor approval, posting and duplicate protection.
-- [ ] Final PDF deck, prototype brief and public build journey.
-- [ ] All reviewer links tested without owner permissions.
+- [x] Public GitHub repository with setup, synthetic evidence and integration limitations: https://github.com/reddygopalkrishna/docksuno
+- [x] Captioned 116-second edited video showing corrected quantities, tap confirmation, supervisor approval, posting and duplicate protection: https://reddygopalkrishna.github.io/docksuno/ . Actual synthetic interruption is verified separately in the evidence reports.
+- [x] Final PDF deck, prototype brief and public build journey in `docs/submission/`; no social-media post has been published.
+- [x] Anonymous video playback, caption track and PDF links tested. Interactive prototype remains a temporary laptop-hosted sandbox.
+- [ ] Hack2skill prototype round enabled and final submission visibly confirmed. The signed-in dashboard currently shows no Ongoing or Upcoming round; the past submitted idea is not proof of prototype submission.
 
 Keep implemented-local, configured-but-unverified and deployed-and-verified components separate. Local warehouse is a sandbox. Use synthetic data only. Cloud components and external publication are not completed by creating these files.

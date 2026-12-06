@@ -2,6 +2,8 @@
 
 Voice-assisted warehouse receiving with revision-bound confirmation, supervisor approval and atomic Firestore posting. Built for Build with Google Gemini, PS 02.
 
+[Watch the captioned 116-second demo and open the deck](https://reddygopalkrishna.github.io/docksuno/). The recording uses generated worker speech, actual Gemini responses and actual browser review actions. See [published synthetic evidence](docs/evidence/README.md) and [verification](docs/VERIFICATION.md) for the 172 passing automated tests and the separately reported voice failures/recoveries.
+
 [Open the temporary reviewer sandbox](https://gale-stewart-pole-creature.trycloudflare.com). It contains synthetic data, uses the Gemini Developer API and depends on the host computer staying online. This is not a Cloud Run or Gemini Enterprise deployment.
 
 ## Run locally

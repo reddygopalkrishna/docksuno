@@ -1,5 +1,11 @@
 # Verification — 6 December 2026
 
+## Public artifacts and final local restart
+
+Published source and artifacts to the public repository at commit `6cb8880`. GitHub Pages built successfully at https://reddygopalkrishna.github.io/docksuno/ . Anonymous browser playback advanced normally, reporting 116.01 seconds, decoded-ready state, no media error and the English captions track showing. Anonymous HTTP checks returned 200 for the page, MP4, VTT, final deck and one-page brief, with the expected media types. This static page remains available independently of the laptop-hosted interactive sandbox.
+
+Restarted the normal local development services after the final source freeze. Local and public health checks passed; the recorded local and public smoke receipts remained reversed at revision 3 after emulator export/import. The public application source had already been refreshed to the final voice implementation. This restart did not verify any Google Cloud or Enterprise integration.
+
 ## Final source checks — 6 December 2026, 10:03 IST
 
 **172 tests passed: 147 backend and 25 frontend.** The final regional correction regressions and actual native Runner instruction assertion are included. The complete frozen backend suite passed in 7.60 seconds: 104 voice, 22 workflow, 9 deployment, 6 sandbox/request bounds, 4 configuration and 2 API tests. The frontend source did not change after its successful 25-test/build run. The final Docker build passed.

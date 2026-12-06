@@ -12,11 +12,11 @@ We built locally while billing was unavailable, starting with revision safety an
 
 GitHub: https://github.com/reddygopalkrishna/docksuno
 
-The 1-2 minute video link remains pending. No link should be entered until an unauthenticated reviewer can open it. No submission completion is claimed by these drafts.
+[Video: 116-second demo with English captions](https://reddygopalkrishna.github.io/docksuno/). Anonymous playback was verified. No submission completion is claimed by these drafts.
 
 Temporary review sandbox: https://gale-stewart-pole-creature.trycloudflare.com
 
-This is the local Docker/Firestore emulator application through a temporary Cloudflare tunnel, with real Gemini Developer API voice. The host laptop must remain online. This is not Cloud Run, Vertex, Agent Runtime or Gemini Enterprise deployment. The 116-second edited demo MP4 is prepared; a reviewer-accessible video link remains pending.
+This is the local Docker/Firestore emulator application through a temporary Cloudflare tunnel, with real Gemini Developer API voice. The host laptop must remain online. This is not Cloud Run, Vertex, Agent Runtime or Gemini Enterprise deployment. The [116-second edited demo with English captions](https://reddygopalkrishna.github.io/docksuno/) is publicly accessible; anonymous playback was verified.
 
 
 Latest recorded demonstration: the 6 December English synthetic-audio capture completed native correction, exact readback, actual browser operator confirmation, separate demo supervisor approval, posting and duplicate-safe retry on RCV-51C51886DB. The test receipt was reversed afterward. This is separate from the original fixed-set denominator and is not a physical-microphone test.

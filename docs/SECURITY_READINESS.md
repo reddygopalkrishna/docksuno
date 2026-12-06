@@ -21,6 +21,6 @@ The temporary URL requires the laptop, Docker and cloudflared to remain running.
 
 ## Artifact publication preparation
 
-The public source repository is already anonymously readable. Current final edits await the coordinated commit/push. No final video was uploaded during this check.
+The public source repository and final video/artifacts were published at commit `6cb8880` after the checks above. The static GitHub Pages player and linked MP4/VTT/PDF assets were anonymously verified. The private deck `.build/` directory and all local source reports/credentials remain excluded from Git; only final deliverables and allowlisted synthetic evidence were published. Later documentation/link updates do not imply Cloud deployment.
 
 GitHub Release assets are the simplest available public file delivery path: the authenticated account can publish to the existing public repository, and no separate sharing identity is needed. Each asset must be under 2 GiB. This gives a download URL, not a guaranteed inline video player. The Drive connector supports upload but its sharing tool covers named users or the company, so anonymous Drive playback would require an additional browser sharing step. [GitHub release asset limits](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases)

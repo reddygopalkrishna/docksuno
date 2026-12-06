@@ -7,6 +7,10 @@ The signed-in account's three Cloud billing accounts were all shown as closed. B
 
 An existing Developer API key was configured privately on the local server. Real `gemini-4-live` audio input/output, ADK count tools, native readback and synthetic interruption tests now work on that separate provider. This keeps prototype development moving but does not complete the promised Google Cloud/Enterprise milestones. Deployment scripts are prepared and their dry-run, package and configuration checks are covered in `infra/DEPLOYMENT.md`.
 
+## Credit retry on 6 December
+
+Retried the user-provided redemption link in the signed-in Google Cloud console. The promotion dialog requires an active billing account before redemption; Continue was disabled. All three visible billing accounts remained closed. No credit balance, completed redemption or account restoration was established, and no new billing account or payment agreement was created. Support case 78354449 remains the account-restoration route; a separately authorized project with active billing would be another deployment prerequisite path.
+
 ## Components promised in the submitted idea
 1. Google Cloud Gemini Live for native bidirectional audio.
 2. Python ADK tools for receiving and supervisor assistance.
