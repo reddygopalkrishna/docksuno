@@ -30,6 +30,10 @@ The local Artifact Tool finalizer passed slide count, package integrity, geometr
 Private builder, renders and validation receipt are in `.build/`. The PDF export is below 4.5MB; recheck size after any content changes. Use the PDF, PPTX, brief and demo MP4 in `output/` as deliverables, not intermediate drafts.
 
 
-Demo: `output/DockSuno_Demo.mp4`, 116.01 seconds, 1920 × 1080 H.264 30fps/AAC, 4,209,355 bytes. Actual edited app captures and generated-worker/native-Gemini audio; not physical microphone footage. Source `.local/demo-video/`; measured/audio/visual review in its `REVIEW.md`. Latest source receipt RCV-51C51886DB passed through actual demo role sessions, posting and duplicate-safe retry, then test reversal.
+Demo: `output/DockSuno_Demo.mp4`, 119.018 seconds, 1920 × 1080 H.264 30fps/AAC, 8,852,964 bytes. Actual edited app captures and generated-worker/native-Gemini audio; not physical microphone footage. Source `.local/demo-video/`; measured/audio/visual review in its `REVIEW.md`. Latest source receipt RCV-51C51886DB passed through actual demo role sessions, posting and duplicate-safe retry, then test reversal.
 
-Optional captions: `output/DockSuno_Demo.en.vtt` contains only the actual included speech, with approximate sentence-level timings. It does not add narration to the silent review stages. The MP4 remains unchanged.
+Optional captions: `output/DockSuno_Demo.en.vtt` contains only the actual included speech, with approximate sentence-level timings. Captions include preserved proof speech, labeled English translations for regional speech and the added synthetic narrator.
+
+The 119-second requirement-audit revision adds a separate Kannada clarification response and separate Telugu worker/native recovery exchange, with labeled translations. It displays the English single-run 1,772 ms greeting metric and the actual receipt audit trail. These scenes preserve the original failures and denominators; they do not establish physical-microphone or broad regional accuracy.
+
+The guided video adds offline macOS Rishi narration only between proof-audio clips, smooth crops of real app screenshots and explicitly labeled illustrative click cues. These are editorial additions, not a continuous screen recording or recorded UI clicks.

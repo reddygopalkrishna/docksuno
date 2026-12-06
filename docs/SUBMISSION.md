@@ -10,7 +10,7 @@ Deadline: 6 December 2026, 11:59 PM IST.
 - [ ] Cloud Run prototype URL and Cloud Firestore smoke test.
 - [ ] ADK supervisor hosted on Agent Runtime and registered in Gemini Enterprise.
 - [x] Public GitHub repository with setup, synthetic evidence and integration limitations: https://github.com/reddygopalkrishna/docksuno
-- [x] Captioned 116-second edited video showing corrected quantities, tap confirmation, supervisor approval, posting and duplicate protection: https://reddygopalkrishna.github.io/docksuno/ . Actual synthetic interruption is verified separately in the evidence reports.
+- [x] Guided, captioned 119-second edited video showing English correction, tap confirmation, supervisor approval, posting/retry, actual Kannada clarification and Telugu code-switched correction/reply: https://reddygopalkrishna.github.io/docksuno/ . Camera zooms, synthetic narration and illustrative click cues are labeled. Actual synthetic interruption is verified separately in the evidence reports.
 - [x] Final PDF deck, prototype brief and public build journey in `docs/submission/`; no social-media post has been published.
 - [x] Anonymous video playback, caption track and PDF links tested. Interactive prototype remains a temporary laptop-hosted sandbox.
 - [ ] Hack2skill prototype round enabled and final submission visibly confirmed. The signed-in dashboard currently shows no Ongoing or Upcoming round; the past submitted idea is not proof of prototype submission.

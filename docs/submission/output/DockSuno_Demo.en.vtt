@@ -1,47 +1,95 @@
 WEBVTT
 
-NOTE Sentence-level timings are approximate. Text is taken from the actual capture-v2-report.json final transcripts. Only audio clips included in the edited MP4 are captioned.
+NOTE Sentence-level timings are approximate. Text is taken from the actual capture-v2-report.json final transcripts. Proof speech and labeled offline synthetic narration are captioned. The separate Kannada and Telugu segments use explicitly labeled English translations; its timings are approximate.
 
 1
-00:00:09.620 --> 00:00:13.400
-<v Synthetic worker>For Assam Tea, received 98 cartons, 5 damaged.</v>
+00:00:00.300 --> 00:00:04.698
+<v Synthetic narrator>This is DockSuno: speak, correct, review, then post.</v>
 
 2
-00:00:13.400 --> 00:00:17.108
-<v Synthetic worker>For Butter Biscuits, received 40 cartons, 0 damaged.</v>
+00:00:05.620 --> 00:00:09.400
+<v Synthetic worker>For Assam Tea, received 98 cartons, 5 damaged.</v>
 
 3
-00:00:21.105 --> 00:00:25.500
-<v Synthetic worker>Correction for Assam Tea, received 98 cartons, 2 damaged, not 5.</v>
+00:00:09.400 --> 00:00:13.108
+<v Synthetic worker>For Butter Biscuits, received 40 cartons, 0 damaged.</v>
 
 4
-00:00:25.500 --> 00:00:28.875
-<v Synthetic worker>Butter Biscuits remains 40 received, 0 damaged.</v>
+00:00:15.105 --> 00:00:19.500
+<v Synthetic worker>Correction for Assam Tea, received 98 cartons, 2 damaged, not 5.</v>
 
 5
-00:00:29.230 --> 00:00:33.600
-<v Gemini>I've corrected the count for Assam Tea to 98 received with 2 damaged.</v>
+00:00:19.500 --> 00:00:22.875
+<v Synthetic worker>Butter Biscuits remains 40 received, 0 damaged.</v>
 
 6
-00:00:33.600 --> 00:00:36.840
-<v Gemini>Butter Biscuits remains at 40 received and 0 damaged.</v>
+00:00:23.230 --> 00:00:27.600
+<v Gemini>I've corrected the count for Assam Tea to 98 received with 2 damaged.</v>
 
 7
-00:00:39.035 --> 00:00:46.600
-<v Gemini>PO 4821, delivery LIVE-SMOKE-2920d47b0175, revision 3.</v>
+00:00:27.600 --> 00:00:30.840
+<v Gemini>Butter Biscuits remains at 40 received and 0 damaged.</v>
 
 8
-00:00:46.600 --> 00:00:52.300
-<v Gemini>Assam Tea: 98 received, 2 damaged; 96 saleable, 2 quarantined and 2 missing.</v>
+00:00:33.035 --> 00:00:40.600
+<v Gemini>PO 4821, delivery LIVE-SMOKE-2920d47b0175, revision 3.</v>
 
 9
-00:00:52.300 --> 00:00:58.800
-<v Gemini>Butter Biscuits: 40 received, 0 damaged; 40 saleable, 0 quarantined and 0 missing.</v>
+00:00:40.600 --> 00:00:46.300
+<v Gemini>Assam Tea: 98 received, 2 damaged; 96 saleable, 2 quarantined and 2 missing.</v>
 
 10
-00:00:58.800 --> 00:01:01.500
-<v Gemini>Check these counts, then tap Confirm.</v>
+00:00:46.300 --> 00:00:52.800
+<v Gemini>Butter Biscuits: 40 received, 0 damaged; 40 saleable, 0 quarantined and 0 missing.</v>
 
 11
-00:01:01.500 --> 00:01:04.580
+00:00:52.800 --> 00:00:55.500
+<v Gemini>Check these counts, then tap Confirm.</v>
+
+12
+00:00:55.500 --> 00:00:58.580
 <v Gemini>Inventory has not been changed.</v>
+
+13
+00:01:00.200 --> 00:01:04.335
+<v Synthetic narrator>After readback, the operator confirms this exact revision.</v>
+
+14
+00:01:06.200 --> 00:01:10.506
+<v Synthetic narrator>The supervisor approves the same revision, or requests a recount.</v>
+
+15
+00:01:13.200 --> 00:01:17.322
+<v Synthetic narrator>One transaction saves the receipt, stock and discrepancy case.</v>
+
+16
+00:01:19.100 --> 00:01:22.418
+<v Synthetic narrator>Retrying keeps the same receipt. No double stock.</v>
+
+17
+00:01:23.250 --> 00:01:26.100
+<v Gemini (Kannada, English translation)>I heard what you said.</v>
+
+18
+00:01:26.100 --> 00:01:34.600
+<v Gemini (Kannada, English translation)>Please say one full item name at a time, say the received count digit by digit — nine eight — then the damaged count.</v>
+
+19
+00:01:34.600 --> 00:01:39.730
+<v Gemini (Kannada, English translation)>First, tell me about Assam Tea.</v>
+
+20
+00:01:40.500 --> 00:01:42.909
+<v Synthetic worker (Telugu, English translation)>Assam Tea, two damaged.</v>
+
+21
+00:01:44.000 --> 00:01:48.000
+<v Gemini (Telugu, English translation)>The current receipt has 98 cartons received for Assam Tea.</v>
+
+22
+00:01:48.000 --> 00:01:52.440
+<v Gemini (Telugu, English translation)>With your change, I am saving the new damaged count of 2.</v>
+
+23
+00:01:54.200 --> 00:01:57.843
+<v Synthetic narrator>Google Cloud and Enterprise deployment remain pending.</v>

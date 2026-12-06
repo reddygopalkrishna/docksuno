@@ -11,6 +11,7 @@ dist/
 *.tsbuildinfo
 .local/
 docs/submission/.build/
+docs/submission/output/.*.hf-transaction-*/
 emulator-data/
 *-debug.log
 .DS_Store
