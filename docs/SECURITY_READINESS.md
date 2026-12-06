@@ -1,26 +1,35 @@
 # Security and publication readiness — 6 December 2026
 
-The release is suitable for the explicitly labeled **synthetic reviewer sandbox** described in [REVIEW_SANDBOX.md](../infra/REVIEW_SANDBOX.md). This review does not establish production warehouse or enterprise identity readiness.
+This review covers the explicitly labeled synthetic reviewer sandbox, not customer warehouse or enterprise identity readiness. The named-auth application proof passed 240 tests; the final published-source suite passed 208 backend and 46 frontend tests (254 total), including 14 additional offline harness checks, plus the frontend build. See [verification](VERIFICATION.md).
 
-## Checked controls
+## Authentication and transaction controls
 
-- Backend bearer authentication distinguishes operator and supervisor roles; service methods enforce authorization and expected revisions. Voice tools cannot perform human confirmation, approval or posting.
-- Tests cover stale confirmations/approvals, concurrent duplicate posting, failed transaction rollback, incomplete and invalid quantities, rejection/recount and audited reversal. The final combined test count is **172: 147 backend + 25 frontend**.
-- Public mode requires a `demo-` project, local emulator and isolated `review_` collections. Public mutations require API authentication. Browser-origin checks reject cross-origin writes and WebSockets. API keys remain server-only.
-- Public app limits are global 180 API requests/minute, 32 KiB body size, 2 concurrent voice sockets, 20 starts/process, 180 seconds/session, 64 KiB frames and 80 frames/second. Deliberate container replacement resets the process counter; these are usage bounds, not a measured money budget.
-- The container listens only on host loopback 18080; the tunnel forwards only that app. It runs nonroot with a read-only filesystem and resource/capability restrictions. Firestore is reached through the private Docker network.
-- `.env`, private logs/audio and local state are excluded from Git and Cloud upload. A gcloud source-list check included Dockerfile/lockfile and excluded private environment/dependency data. Client Firestore rules deny direct access; backend service-account IAM remains the intended Cloud authorization layer.
-- Scan of four reachable commits and 148 publishable working-tree paths (including 14 allowlisted evidence reports and their export script) found zero known Google/GitHub/private-key/OAuth credential patterns or credential filenames. A separate scan of 225 decompressed PPTX XML/relation entries also found none. No publishable file exceeded 10 MiB. This is a known-pattern scan rather than a guarantee about arbitrary secret formats.
-- `git diff --check` passed. Production-only npm audit reported zero known vulnerabilities; Python/development dependency auditing was outside this check.
+- Named users receive server-assigned operator/supervisor roles. Salted PBKDF2 password hashes, opaque expiring HttpOnly sessions, server-side logout revocation, strict Origin/CSRF checks and bounded login attempts replace browser role credentials. Public cookies are Secure/SameSite=Strict. Password rotation, account disablement and role changes invalidate sessions. Login validation never echoes rejected passwords.
+- Legacy bearer auth is off by default and only available through an explicit isolated local harness flag; public/cloud mode rejects it. No credentials are embedded in the frontend. Shared reviewer accounts are named prototype identities, not verified employee identities or SSO.
+- Voice checks session expiry in memory per audio frame, persisted identity before tools and revocation periodically. Models cannot perform human confirmation, approval or posting. Anonymous WebSocket attempts are rejected before consuming the public voice-start budget.
+- Workflow tests prove stale approvals/confirmations cannot post, concurrent duplicate requests produce one stock update, transaction failure leaves no partial records, and invalid/incomplete/recount/reversal paths preserve receipt integrity.
+- External Odoo synchronization is optional, explicit and separate from the Firestore transaction. It accepts only authorized committed/reversed synthetic revisions in isolated namespaces; source identity/payload hash protect retries. The UI shows persistent sync errors and actual transfer/return references. No cross-system atomicity is claimed.
 
-## Limits and remaining gates
+## Public review bounds
 
-Reviewer operator/supervisor credentials are shared demonstration identities. Both roles are intentionally accessible for synthetic evaluation. Named user identity, real-warehouse authorization and a production operations review remain separate work.
+Public mode requires local emulator data, a demo project and isolated `review_` collections. Limits are 180 API requests/minute, 32 KiB bodies, 2 concurrent voice sessions, 20 starts/process, 180 seconds/session, 64 KiB frames and 80 frames/second. A deliberate container replacement resets its process budget; these are usage bounds, not a measured money budget.
 
-The temporary URL requires the laptop, Docker and cloudflared to remain running. Its prior tunnel loss is recorded, and no uptime guarantee is claimed. Actual Cloud Run, live Firestore, Vertex Gemini and Agent Runtime/Gemini Enterprise deployment remain blocked by billing/authentication prerequisites. Native evidence currently uses Gemini Developer API; automated audio fixtures and simulated API approvals are labeled separately from physical microphone or real-user testing.
+The nonroot/read-only container binds only host loopback 18080, with limited CPU/RAM/processes/capabilities. The tunnel exposes only the app. Odoo and Firestore remain on private Docker networks; the Odoo host port is loopback only. The optional Odoo mount contains only the dedicated synthetic sync credential, not its administrator credential. Server provider keys never enter the UI bundle.
 
-## Artifact publication preparation
+Actual HTTPS verification covered Secure/HttpOnly/SameSite cookies, login/me/logout, revoked-cookie denial, role/CSRF/Origin rejection, persisted WMS history, and 21 anonymous WebSocket denials followed by one successful authenticated English native flow. That flow posted/retried and reversed both systems, leaving zero stock. [Public evidence](evidence/public-named-auth-release.json) records exact source hashes and the distinction between automated API review and actual browser taps.
 
-The public source repository and final video/artifacts were published at commit `6cb8880` after the checks above. The static GitHub Pages player and linked MP4/VTT/PDF assets were anonymously verified. The private deck `.build/` directory and all local source reports/credentials remain excluded from Git; only final deliverables and allowlisted synthetic evidence were published. Later documentation/link updates do not imply Cloud deployment.
+## Publication scan and exclusions
 
-GitHub Release assets are the simplest available public file delivery path: the authenticated account can publish to the existing public repository, and no separate sharing identity is needed. Each asset must be under 2 GiB. This gives a download URL, not a guaranteed inline video player. The Drive connector supports upload but its sharing tool covers named users or the company, so anonymous Drive playback would require an additional browser sharing step. [GitHub release asset limits](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases)
+The publication scan checks actual current private key/password values plus known Google/GitHub/private-key/OAuth patterns in publishable working files and all reachable Git blobs. It also extracts PPTX XML/relation members and PDF text. No actual credential was found in the current working source, generated artifacts or scanned history. A historical cloud runbook contains a support reference that was already published; that metadata has been removed from the current file. History has not been rewritten, and the credential-clean result must not be described as zero historical private metadata.
+
+Private `.env`, `.local/`, dependency caches and the root `/submission/` editorial production directory are excluded from Git. Only curated files under `docs/submission/output/` are intended for publication. Docker and Cloud Build source exclude all docs/media and private/editorial directories; Dockerfile, backend/frontend source and lockfiles remain included. The latest local source-list check is recorded privately under `.local/publication/`; this check makes no cloud API call and performs no deployment.
+
+Scans do not prove absence of every possible secret format or establish comprehensive dependency/security auditing. `git diff --check` is part of final readiness. Earlier npm audit results are historical; no new comprehensive dependency audit is claimed here.
+
+## Remaining gates and user hold
+
+The temporary URL depends on the laptop, Docker and cloudflared remaining online. Existing tunnel failures are retained; no uptime guarantee is claimed. Physical microphone/noise evaluation, managed organization identity/MFA/recovery, tenant-scoped authorization and production operational review remain outstanding.
+
+Actual Cloud Run, Cloud Firestore, Google Cloud Live, Agent Runtime and Gemini Enterprise registration remain unverified while account setup/access is blocked. The configured provider is Gemini Developer API. Prepared deployment code, logs and SDK packaging are not cloud integration proof.
+
+Named-auth source and final refreshed media are prepared for a coordinated commit/publication, not automatically published by this review. The prototype form is accessible but final submission is on the participant's explicit hold. No organizer message or submission is authorized by this document.

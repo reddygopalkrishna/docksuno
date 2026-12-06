@@ -35,7 +35,7 @@ def parser():
     p.add_argument("--project", required=True)
     p.add_argument("--region", default="us-central1")
     p.add_argument("--public-url", required=True, help="Verified Cloud Run HTTPS URL used in revision-bound review links")
-    p.add_argument("--model", default="gemini-2.5-flash")
+    p.add_argument("--model", default="gemini-3.8-flash", help="Current Cloud model; availability still requires a project-level query test")
     p.add_argument("--existing-engine", help="Full existing reasoningEngines resource to update instead of creating")
     p.add_argument("--prepare", action="store_true", help="Build a local source package and validate SDK config; no cloud calls")
     p.add_argument("--apply", action="store_true", help="Deploy to Agent Runtime using ADC")
@@ -48,7 +48,7 @@ def validate(args):
     if not re.fullmatch(r"[a-z0-9-]+", args.region) or not re.fullmatch(r"[a-zA-Z0-9._-]+", args.model):
         raise ValueError("Invalid region or model")
     url = urlparse(args.public_url)
-    if url.scheme != "https" or not url.netloc or url.username or url.password or url.query or url.fragment:
+    if url.scheme != "https" or not url.netloc or url.username or url.password or url.query or url.fragment or url.path not in {"", "/"}:
         raise ValueError("Provide the verified HTTPS application origin without credentials/query/fragment")
     if args.existing_engine and not re.fullmatch(rf"projects/(?:{re.escape(args.project)}|[0-9]+)/locations/{re.escape(args.region)}/reasoningEngines/[a-zA-Z0-9_-]+", args.existing_engine):
         raise ValueError("Existing engine must use the selected project ID or a project number and selected region; numeric ownership is verified before update")
@@ -77,12 +77,17 @@ def prepare(args, destination):
     (package / "__init__.py").write_text("")
     shutil.copytree(ROOT / "backend/docksuno", package / "docksuno", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     (package / "agent_engine_app.py").write_text('''import os
+import logging
+import sys
+logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stdout, force=True)
 import vertexai
 from google.adk.apps import App
 from vertexai.agent_engines import AdkApp
 from .docksuno.agents import create_supervisor_agent
+from .docksuno.deployment_observability import attach_tool_logging
 vertexai.init(project=os.environ["GOOGLE_CLOUD_PROJECT"], location=os.environ["GOOGLE_CLOUD_LOCATION"])
-adk_app = AdkApp(app=App(name="docksuno_supervisor", root_agent=create_supervisor_agent()), enable_tracing=False)
+agent = attach_tool_logging(create_supervisor_agent())
+adk_app = AdkApp(app=App(name="docksuno_supervisor", root_agent=agent), enable_tracing=False)
 ''')
     requirements = package / "requirements.txt"
     subprocess.run(["uv", "export", "--project", str(ROOT / "backend"), "--frozen", "--no-dev", "--extra", "deploy", "--no-emit-project", "--no-hashes", "--format", "requirements-txt", "--output-file", str(requirements)], check=True, capture_output=True, text=True)
@@ -108,7 +113,7 @@ adk_app = AdkApp(app=App(name="docksuno_supervisor", root_agent=create_superviso
     env.pop("FIRESTORE_EMULATOR_HOST", None)
     for key in ["DOCKSUNO_OPERATOR_TOKEN", "DOCKSUNO_SUPERVISOR_TOKEN", "GEMINI_API_KEY", "GOOGLE_API_KEY"]:
         env.pop(key, None)
-    smoke = "import importlib,socket,sys; sys.path.insert(0,sys.argv[1]); socket.socket.connect=lambda *a,**k: (_ for _ in ()).throw(RuntimeError('Network forbidden during package validation')); m=importlib.import_module('docksuno_runtime.agent_engine_app'); assert m.adk_app is not None"
+    smoke = "import importlib,socket,sys; sys.path.insert(0,sys.argv[1]); socket.socket.connect=lambda *a,**k: (_ for _ in ()).throw(RuntimeError('Network forbidden during package validation')); m=importlib.import_module('docksuno_runtime.agent_engine_app'); assert m.adk_app is not None; assert {t.__name__ for t in m.agent.tools} == {'list_pending_receipts','inspect_receipt','open_revision_review'}; assert m.agent.after_tool_callback is not None"
     subprocess.run([sys.executable, "-c", smoke, str(destination)], env=env, check=True, capture_output=True, text=True)
     return config
 

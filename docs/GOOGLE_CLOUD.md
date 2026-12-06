@@ -9,7 +9,7 @@ An existing Developer API key was configured privately on the local server. Real
 
 ## Credit retry on 6 December
 
-Retried the user-provided redemption link in the signed-in Google Cloud console. The promotion dialog requires an active billing account before redemption; Continue was disabled. All three visible billing accounts remained closed. No credit balance, completed redemption or account restoration was established, and no new billing account or payment agreement was created. Support case 78354449 remains the account-restoration route; a separately authorized project with active billing would be another deployment prerequisite path.
+Retried the user-provided redemption link in the signed-in Google Cloud console. The promotion dialog requires an active billing account before redemption; Continue was disabled. All three visible billing accounts remained closed. No credit balance, completed redemption or account restoration was established, and no new billing account or payment agreement was created. Account setup remains under support review; no activation or credit balance is confirmed. A separately authorized project with active billing would be another deployment prerequisite path. Private support references and payment/account information are deliberately omitted.
 
 ## Components promised in the submitted idea
 1. Google Cloud Gemini Live for native bidirectional audio.
@@ -22,7 +22,7 @@ Retried the user-provided redemption link in the signed-in Google Cloud console.
 ## Cloud Run and Firestore
 Use the reviewed Google project and region. Enable Cloud Run, Artifact Registry/build dependencies, Firestore and the applicable Gemini/Agent Platform APIs. Create a Firestore Standard Native database in a supported location. Configure a dedicated runtime service account with the least required Firestore and model invocation permissions.
 
-Build the root Dockerfile. It serves the built React interface and FastAPI from one origin and contains no emulator. Set `DOCKSUNO_MODE=cloud`, real `GOOGLE_CLOUD_PROJECT`, model/location configuration, and distinct operator/supervisor credentials via Secret Manager. Leave `FIRESTORE_EMULATOR_HOST` unset. Never embed credentials in frontend bundles, image layers or source control. The demo's credential entry is a prototype gate; do not represent it as enterprise SSO.
+Build the root Dockerfile. It serves the built React interface and FastAPI from one origin and contains no emulator. Set `DOCKSUNO_MODE=cloud`, real `GOOGLE_CLOUD_PROJECT`, model/location configuration, and `DOCKSUNO_DEV_AUTH=0`. Provision named user password hashes and revocable sessions in the intended Firestore namespace through an authorized administrator. Leave `FIRESTORE_EMULATOR_HOST` unset. Never embed credentials in frontend bundles, image layers or source control. Named prototype login is not verified employee identity or enterprise SSO; see [authentication](AUTHENTICATION.md).
 
 The live WebSocket needs a sufficiently long Cloud Run request timeout; clients must recover from disconnects without bypassing receipt revision checks. Keep bounded max instances and concurrency for the demo, and record the chosen settings/cost assumptions.
 

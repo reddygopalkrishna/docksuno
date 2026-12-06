@@ -1,0 +1,66 @@
+{
+  "verified": true,
+  "kind": "independent-read-only-after-CUA",
+  "receipt_id": "716aacd3aedf4d60ba15a4f006255d81",
+  "delivery_id": "WMS-SYNTH-BROWSER-1206-1107",
+  "revision": 4,
+  "internal_status": "reversed",
+  "wms_bridge": [
+    {
+      "id": 4,
+      "source_key": "docksuno:716aacd3aedf4d60ba15a4f006255d81:4",
+      "state": "reversed",
+      "picking_ids": [
+        15,
+        14
+      ],
+      "reversal_ids": [
+        17,
+        16
+      ]
+    }
+  ],
+  "wms_internal_quants": [
+    {
+      "id": 2,
+      "product_id": [
+        1,
+        "[TEA-100] Assam Tea \u2014 one carton"
+      ],
+      "location_id": [
+        8,
+        "WH/Stock"
+      ],
+      "quantity": 0.0,
+      "reserved_quantity": 0.0
+    },
+    {
+      "id": 4,
+      "product_id": [
+        2,
+        "[BIS-040] Butter Biscuits \u2014 one carton"
+      ],
+      "location_id": [
+        8,
+        "WH/Stock"
+      ],
+      "quantity": 0.0,
+      "reserved_quantity": 0.0
+    },
+    {
+      "id": 5,
+      "product_id": [
+        1,
+        "[TEA-100] Assam Tea \u2014 one carton"
+      ],
+      "location_id": [
+        17,
+        "WH/DockSuno Quarantine"
+      ],
+      "quantity": 0.0,
+      "reserved_quantity": 0.0
+    }
+  ],
+  "wms_internal_stock_zero": true,
+  "provider_calls": 0
+}

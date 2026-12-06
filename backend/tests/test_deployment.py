@@ -45,7 +45,7 @@ def test_billing_disabled_stops_before_mutation(monkeypatch):
     assert len(calls) == 2
 
 
-def test_existing_database_and_secrets_are_reused(monkeypatch, tmp_path, capsys):
+def test_existing_database_reused_and_no_legacy_auth_secrets_created(monkeypatch, tmp_path, capsys):
     deployment = load('deploy_cloud')
     calls = []
     def call(self, *parts, **kwargs):
@@ -67,7 +67,9 @@ def test_existing_database_and_secrets_are_reused(monkeypatch, tmp_path, capsys)
     assert not any(c[:3] == ('firestore','databases','create') for c in calls)
     assert not any(c[:3] == ('secrets','versions','add') for c in calls)
     assert len(executed)==1
-    assert 'DOCKSUNO_OPERATOR_TOKEN=docksuno-operator-token:7,DOCKSUNO_SUPERVISOR_TOKEN=docksuno-supervisor-token:7' in executed[0]
+    assert '--set-secrets' not in executed[0]
+    assert any('DOCKSUNO_DEV_AUTH=0' in value for value in executed[0])
+    assert not any(c[0] == 'secrets' for c in calls)
     assert 'Reusing Firestore in asia-south1' in capsys.readouterr().out
 
 
@@ -125,3 +127,15 @@ def test_runtime_packaging_restores_working_directory_on_error(tmp_path):
             assert Path.cwd() == tmp_path
             raise RuntimeError('simulate packaging failure')
     assert Path.cwd() == before
+
+
+def test_deployment_includes_official_runtime_observability_apis():
+    deployment=load('deploy_cloud')
+    assert {'storage.googleapis.com','logging.googleapis.com','monitoring.googleapis.com','cloudtrace.googleapis.com','telemetry.googleapis.com'} <= set(deployment.APIS)
+
+
+def test_runtime_review_url_must_be_an_origin():
+    runtime=load('deploy_supervisor')
+    a=args(); a.public_url='https://example.run.app/unexpected/path'; a.model='gemini-2.5-flash'; a.existing_engine=None
+    with pytest.raises(ValueError,match='origin'):
+        runtime.validate(a)

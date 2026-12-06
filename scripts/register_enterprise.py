@@ -53,7 +53,7 @@ def main():
     if not args.apply:
         print("DRY RUN — no cloud calls or changes")
         print(json.dumps({"method": "POST", "url": url, "body": data}, indent=2))
-        print("Requires Gemini Enterprise Admin, Discovery Engine API, an existing app, runtime, and Standard/Plus agent-creation quota.")
+        print("Requires Gemini Enterprise Admin, Discovery Engine API, an existing app, runtime, and eligible Standard/Plus or Pay-as-you-go agent-creation quota.")
         return
     import google.auth
     from google.auth.transport.requests import AuthorizedSession

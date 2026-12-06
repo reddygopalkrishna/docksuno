@@ -12,8 +12,12 @@ dist/
 .local/
 docs/submission/.build/
 docs/submission/output/.*.hf-transaction-*/
+docs/submission/output/product-review.html
 emulator-data/
 *-debug.log
 .DS_Store
 test-results/
 playwright-report/
+
+# Private/intermediate editorial production; curate final exports under docs/.
+/submission/

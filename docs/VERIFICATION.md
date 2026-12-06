@@ -1,5 +1,17 @@
 # Verification — 6 December 2026
 
+## Current published-source checks — 254 automated tests
+
+The final full backend suite passed **208 tests in 19.92 seconds**; the unchanged frontend passed 46 tests and its production build, totaling 254. This includes 14 offline tests for the published named-cookie smoke harness (credentials/roles, HTTP/WS headers, cleanup, report preservation and explicit local-only legacy mode), with no extra provider calls. The deployed application proof previously passed 240 tests (194+46); its production code is unchanged by the harness-only addition. Login 422 responses are sanitized so rejected passwords are never echoed. Historical counts below describe earlier releases.
+
+Actual named-role browser receiving→correction→confirmation→supervisor handoff→posting/retry→Odoo synchronization/reversal passed. The temporary HTTPS application was then rebuilt without restarting Firestore or Odoo. Secure/HttpOnly/SameSite cookies, CSRF/Origin rejection, server roles, logout revocation and legacy bearer rejection passed. After 21 rejected anonymous WebSocket attempts, one declared English fixture session completed native correction, canonical readback, automated separate-role review, stock posting/retry and Odoo reversal; first greeting audio arrived after 1394.3 ms. No provider reconnect or clarification retry was used. Independent reconciliation confirmed zero core/Odoo stock and reservations.
+
+Evidence: [named authentication](evidence/named-auth-verification.json), [actual browser role flow](evidence/auth-browser-integration.json), [public HTTPS/native release](evidence/public-named-auth-release.json). These are synthetic results, not physical-microphone/noise accuracy, employee SSO or Google Cloud/Enterprise proof. The latest regional regression remains 2/4; failures and recoveries remain separate in [voice reliability](VOICE_RELIABILITY.md).
+
+After the normal local development restart, named login/me/logout and 64 retained receipts were verified on port 8000 without provider calls or inventory writes. The public app remained healthy; this check also confirmed the emulator export/import retained seeded identities and receipts.
+
+The named-auth repository/artifact update is currently prepared for coordinated publication. Earlier published commit references below remain historical. Final Hack2skill submission is on user hold even though the form is now accessible.
+
 ## Public artifacts and final local restart
 
 Published source and artifacts to the public repository at commit `6cb8880`. GitHub Pages built successfully at https://reddygopalkrishna.github.io/docksuno/ . Anonymous browser playback advanced normally, reporting 116.01 seconds, decoded-ready state, no media error and the English captions track showing. Anonymous HTTP checks returned 200 for the page, MP4, VTT, final deck and one-page brief, with the expected media types. This static page remains available independently of the laptop-hosted interactive sandbox.

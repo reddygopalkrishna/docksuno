@@ -1,0 +1,37 @@
+name: docksuno-wms
+services:
+  db:
+    image: postgres:17-alpine@sha256:526f86d93c6ea08fd3f1fe5605650cacc781b2c6013169a0ad8f42c7d3d84f32
+    environment:
+      POSTGRES_USER: odoo
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
+    volumes: [wms-db:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U odoo -d postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  odoo:
+    image: odoo:18.0@sha256:580af0e1c1d7bd791bb085400faaf1d56be091ea91a8d0706fb73b5fa876c174
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ["127.0.0.1:18069:8069"]
+    environment:
+      HOST: db
+      USER: odoo
+      PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
+    volumes:
+      - wms-data:/var/lib/odoo
+      - ./addons:/mnt/extra-addons:ro
+      - ../../.local/wms/odoo.conf:/etc/odoo/odoo.conf:ro
+    command: ["odoo", "-d", "docksuno_wms", "--db-filter=^docksuno_wms$", "--no-database-list"]
+volumes:
+  wms-db:
+  wms-data:
+secrets:
+  db_password:
+    file: ../../.local/wms/db_password

@@ -1,0 +1,19 @@
+# Cloud Build receives source only; no credentials, local state or editorial media.
+.gcloudignore
+.git
+.gitignore
+#!include:.gitignore
+.local/
+submission/
+docs/
+backend/.venv/
+frontend/node_modules/
+frontend/dist/
+**/__pycache__/
+**/.pytest_cache/
+**/*.tsbuildinfo
+.env
+.env.*
+
+# Reproducible offline speech fixtures are source evidence, not app runtime.
+fixtures/

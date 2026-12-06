@@ -1,27 +1,21 @@
 # Build journey draft
 
-We built DockSuno around a receiving task that changes in the middle of a sentence: “98 cartons received, five damaged. Wait, two damaged.”
+We built DockSuno around a receiving correction: “98 cartons received, five damaged. Wait, two damaged.” Understanding the words was only the first step. We needed to ensure the correction could not leave an old approval attached to the wrong stock quantities.
 
-The first job was making the correction safe. A language model could understand the sentence and still leave an old approval attached to the wrong quantities. We gave each receipt an immutable revision and required the readback, operator confirmation and supervisor decision to refer to that same revision. Posting writes the receipt, inventory movements, discrepancy case and audit together. Retrying retains the same result.
+We started with immutable receipt revisions and required the readback, operator confirmation and supervisor decision to refer to the same revision. One Firestore transaction records the receipt, stock movements, discrepancy and audit. Retrying preserves the same result. A local Firestore emulator let development proceed while billing remained unavailable.
 
-We started locally with a persistent Firestore emulator so billing setup would not stop development. React and FastAPI provide the receiving and supervisor interfaces. Python ADK connects Gemini Live speech to guarded tools. The phone layout puts large count controls beside a clear microphone state; desktop review shows the quantities and audit trail.
+React and FastAPI provide the phone and desktop interfaces. Python ADK connects Gemini Live speech to guarded tools. Real native sessions exposed repeated transcript fragments, ambiguous item/count phrases, provider disconnects and a busy-readback race. We added product-and-field evidence checks, segmented transcripts, saved-draft recovery and bounded retries. Explicit human confirmation remained mandatory.
 
-Real native voice tests exposed problems that typed demos hid. Partial and final transcript events repeated words. Product names sometimes merged with numbers. Provider disconnections interrupted otherwise valid drafts. A readback request could arrive while Gemini was still finishing a response. We added segmented transcripts, product-and-field evidence checks, preserved-draft recovery and bounded readback retries. None of those changes removed human confirmation.
+The current release passes **208 backend and 46 frontend tests (254 total)**. A new English native regression passed **5/5**. The latest prompt-fixed regional matrix passed **2/4**, English and Kannada, with one Kannada repeat. Hindi misrecognized the correction and Telugu initial counts remained ambiguous, so those flows stayed unposted. Historical cohorts and focused recovery passes remain separate. The original English 3/5 result is still retained. We do not claim broad language reliability or physical warehouse noise accuracy.
 
-The first Telugu number-recognition failure stayed unconfirmed and inventory did not change. We added bilingual written review and kept testing; recognition and correction still required explicit review and repeats. All failed runs remain recorded.
+We then connected an optional private Odoo 18 warehouse. The browser now distinguishes internal posting from external synchronization, persists retry status and shows real transfer references. A full UI test posted a corrected receipt, synchronized it, retried with identical references, reversed the internal receipt and completed supervisor-only warehouse returns. An independent Odoo check confirmed all stock and reservations returned to zero. The connection uses synthetic stock, with separate transaction boundaries and reconciliation rather than a cross-system atomicity claim.
 
-The 6 December release passed 172 automated tests: 147 backend and 25 frontend. The original fixed English voice set remains 3/5 complete flows, with both provider disconnections retained as failures. The original four-locale matrix remains 2/4 complete: English and Kannada; Kannada required one repeat. A separate same-input Hindi retest after a fix passed with two explicit repeats. The original Telugu long correction failed safely, as did two separate short recovery attempts. A final short Telugu correction then recovered the original draft through native readback, simulated human confirmation and approval, posting, retry and reversal. These follow-ups do not change either original denominator or establish first-pass language accuracy. Human warehouse recordings, noise evaluation, measured economics and Google Cloud/Gemini Enterprise verification remain pending.
+Resource accounting is similarly bounded. A separate nine-case native cohort estimates about **$0.0266 in audio-only list-price usage per completed flow**, including failed attempts. Full hosting, text/context, Enterprise and WMS costs remain unmeasured, as do labor savings and ROI. Google Cloud deployment and Gemini Enterprise registration remain outstanding.
 
-Repository: https://github.com/reddygopalkrishna/docksuno
+The new119-second product demo and211-second walkthrough use actual captured UI interactions, generated-worker speech, real Gemini responses and natural synthetic narration. They show named login, correction, human confirmation, separate supervisor approval, posting and actual Odoo synchronization. The short film also includes a labeled historical regional excerpt. Selected scenes do not replace the complete evaluation denominators. Publication is pending review; the current public video page remains available.
 
-This is a draft for the submission form or a public build post. No post has been published. Refresh test counts and integration status after the final release verification.
+- [Try the temporary sandbox](https://gale-stewart-pole-creature.trycloudflare.com) (host must remain online)
+- [Watch the captioned demo](https://reddygopalkrishna.github.io/docksuno/)
+- [Source and evidence](https://github.com/reddygopalkrishna/docksuno)
 
-Temporary review sandbox: https://gale-stewart-pole-creature.trycloudflare.com
-
-This is the local Docker/Firestore emulator application through a temporary Cloudflare tunnel, with real Gemini Developer API voice. The host laptop must remain online. This is not Cloud Run, Vertex, Agent Runtime or Gemini Enterprise deployment. The [119-second edited demo with English captions](https://reddygopalkrishna.github.io/docksuno/) is publicly accessible; anonymous playback was verified.
-
-
-Latest recorded demonstration: the 6 December English synthetic-audio capture completed native correction, exact readback, actual browser operator confirmation, separate demo supervisor approval, posting and duplicate-safe retry on RCV-51C51886DB. The test receipt was reversed afterward. This is separate from the original fixed-set denominator and is not a physical-microphone test.
-
-
-[Public evaluation reports](https://github.com/reddygopalkrishna/docksuno/tree/main/docs/evidence): original five-case and four-locale summaries, separate Hindi retest, Telugu recovery attempts and recorded browser demo.
+This is an unpublished build-post draft. The user has placed submission on hold. No organizer email or social post is authorized by this draft.

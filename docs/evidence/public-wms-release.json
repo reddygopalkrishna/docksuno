@@ -1,0 +1,63 @@
+{
+  "verified": true,
+  "url": "https://gale-stewart-pole-creature.trycloudflare.com",
+  "hosting": "temporary local Docker app via QuickTunnel, not Cloud Run",
+  "health": {
+    "status": "ok",
+    "database": "firestore-emulator",
+    "voice_mode": "local",
+    "demo_auth": true,
+    "public_sandbox": true,
+    "wms_enabled": true
+  },
+  "html_status": 200,
+  "unauth_mutation_status": 401,
+  "foreign_origin_mutation_status": 403,
+  "retained_browser_receipt_id": "716aacd3aedf4d60ba15a4f006255d81",
+  "retained_browser_receipt_status": "reversed",
+  "retained_wms_status": {
+    "enabled": true,
+    "source_revision": 4,
+    "operation": "reverse",
+    "attempts": 1,
+    "state": "synced",
+    "updated_at": "2026-12-06T05:36:24.380197+00:00",
+    "message": null,
+    "result": {
+      "state": "reversed",
+      "picking_names": [
+        "WH/IN/00008",
+        "WH/IN/00009"
+      ],
+      "reversal_names": [
+        "WH/OUT/00007",
+        "WH/OUT/00008"
+      ]
+    }
+  },
+  "backend_tests_passed": 169,
+  "frontend_tests_passed": 37,
+  "provider_calls_during_refresh": 0,
+  "source_hashes": {
+    "backend/docksuno/voice.py": "393acd68de6281fc171bc69661cefa5fd6eedf758594b6334f08f804227acab6",
+    "backend/docksuno/agents.py": "71f2e3b01aa040ae342cdc87280b20de7dc9a81c6660b73acb152ad87a1813dc",
+    "backend/docksuno/main.py": "46cdd1d6ea6c479dc1ce16398c48793e06a8f2acee8262644cfb250d9642c250",
+    "backend/docksuno/wms.py": "aefd75ea8cdec04de69fd7850c669a9178ba1a4251097db9c3f8b94259fdb0bb",
+    "backend/docksuno/wms_api.py": "e6044f6d257ff51a8bea17613a758cceb5a4df11434a6bd25a04729f7a2af828",
+    "frontend/src/App.tsx": "0a9b6eb5ccf828f9d168921645b9ef7047ae575f53e7ab780c2bf405c918155f",
+    "frontend/src/api.ts": "b44e3b862e4d806978b2ab64a77a9c2fe487fc0f3ce52d31c4558a54c54439eb"
+  },
+  "browser_followup": {
+    "verified_by": "frontend agent CUA",
+    "automatic_delivery_reference": "WMS-SYNTH-1206-AYUV",
+    "synthetic_wms_hint_visible": true,
+    "completed_return_operator_guidance_correct": true,
+    "stock_or_provider_actions": 0,
+    "screenshots": [
+      "enabled-delivery-default.png",
+      "completed-return-guidance.png"
+    ]
+  },
+  "installed_source_hashes_match": true,
+  "private_wms_reachable_from_container": true
+}

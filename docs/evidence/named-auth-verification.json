@@ -1,0 +1,112 @@
+{
+  "kind": "named-login-CUA-independent-readonly-reconciliation",
+  "receipt_id": "77076b37b6ca4ed2ba8401540c8e65a1",
+  "revision": 3,
+  "status": "reversed",
+  "named_actors": [
+    "reviewer.operator",
+    "reviewer.supervisor"
+  ],
+  "wms_bridge": [
+    {
+      "id": 5,
+      "source_key": "docksuno:77076b37b6ca4ed2ba8401540c8e65a1:3",
+      "state": "reversed",
+      "picking_ids": [
+        19,
+        18
+      ],
+      "reversal_ids": [
+        21,
+        20
+      ]
+    }
+  ],
+  "wms_quants": [
+    {
+      "id": 2,
+      "product_id": [
+        1,
+        "[TEA-100] Assam Tea \u2014 one carton"
+      ],
+      "location_id": [
+        8,
+        "WH/Stock"
+      ],
+      "quantity": 0.0,
+      "reserved_quantity": 0.0
+    },
+    {
+      "id": 4,
+      "product_id": [
+        2,
+        "[BIS-040] Butter Biscuits \u2014 one carton"
+      ],
+      "location_id": [
+        8,
+        "WH/Stock"
+      ],
+      "quantity": 0.0,
+      "reserved_quantity": 0.0
+    },
+    {
+      "id": 5,
+      "product_id": [
+        1,
+        "[TEA-100] Assam Tea \u2014 one carton"
+      ],
+      "location_id": [
+        17,
+        "WH/DockSuno Quarantine"
+      ],
+      "quantity": 0.0,
+      "reserved_quantity": 0.0
+    }
+  ],
+  "wms_net_zero": true,
+  "core_inventory": [
+    {
+      "name": "Butter Biscuits",
+      "sku": "BIS-040",
+      "quarantined": 0,
+      "saleable": 0
+    },
+    {
+      "name": "Sona Rice",
+      "sku": "RICE-020",
+      "quarantined": 0,
+      "saleable": 0
+    },
+    {
+      "name": "Assam Tea",
+      "sku": "TEA-100",
+      "quarantined": 0,
+      "saleable": 0
+    }
+  ],
+  "provider_calls": 0,
+  "verified_at": "2026-12-06T06:06:59.404501+00:00",
+  "release": "isolated-local-auth-verification; public deployment not yet refreshed",
+  "tests": {
+    "backend": 194,
+    "frontend": 46,
+    "total": 240,
+    "frontend_build": "passed"
+  },
+  "authentication": "named prototype accounts; not verified employee email or SSO",
+  "source_sha256": {
+    "backend/docksuno/auth.py": "b88aa1f03a0018875b76bf765666cdc75b7f156016e0e21deda8df74806b9a3f",
+    "backend/docksuno/auth_api.py": "6e0a48fe6a6c6a98b7a042023b9c7f768ccc2989d7d2703829e40e1af3bc055d",
+    "backend/docksuno/dependencies.py": "9bc5bf13468530f59041a8dd5224d86dea29188666528c8e9ef0c426e20101d8",
+    "backend/docksuno/voice.py": "6d8dc1b1e6bb4c56e1f0b49338ce467737901f98bf0bf3a44974f83c942aa140",
+    "backend/docksuno/limits.py": "c9f98f38c2d994ced205487fe84ed2ff2af90c10f00b5be70932faf913bf3637",
+    "frontend/src/AuthGate.tsx": "3dda8f86cc510d31aa67551ae3f7628eadf580d94a65b25c2ec63698c038d58a",
+    "frontend/src/App.tsx": "5224f1f95683b03cc6134ac333b07f6e09314d1cee0bfd939854cbfea74be0f4",
+    "backend/docksuno/main.py": "5ba1c93a51d17486e600df6dd44e737e7ef84c391a3b2e001e04742c93f62a00"
+  },
+  "security_checks": [
+    "credential secret scan: no actual private values in134 tracked/unignored files",
+    "login422 rejected input is not echoed",
+    "anonymous websocket attempts do not consume voice budget"
+  ]
+}

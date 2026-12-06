@@ -14,7 +14,8 @@ class Settings:
 
     @property
     def demo_auth(self) -> bool:
-        return self.operator_token == "operator-demo" or self.supervisor_token == "supervisor-demo"
+        from .auth import dev_auth_enabled
+        return self.mode == "local" and dev_auth_enabled()
 
 
 def settings() -> Settings:
@@ -34,9 +35,8 @@ def settings() -> Settings:
             raise RuntimeError("Cloud mode must not set FIRESTORE_EMULATOR_HOST")
         if not project or project.startswith("demo-"):
             raise RuntimeError("Cloud mode requires a real GOOGLE_CLOUD_PROJECT")
-        if any(len(token) < 24 or token.endswith("-demo") for token in (operator, supervisor)):
-            raise RuntimeError("Cloud mode requires distinct non-demo operator and supervisor tokens of at least 24 characters")
-    if not operator or not supervisor or operator == supervisor:
+    from .auth import dev_auth_enabled
+    if dev_auth_enabled() and (not operator or not supervisor or operator == supervisor):
         raise RuntimeError("Operator and supervisor credentials must be distinct and nonempty")
     if local:
         if not project.startswith("demo-"):

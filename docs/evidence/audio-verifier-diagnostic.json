@@ -1,0 +1,619 @@
+{
+  "protocol": {
+    "declared_at": "2026-12-06T05:49:24.973236+00:00",
+    "model": "gemini-3.8-flash",
+    "api": "Developer API GenerateContent",
+    "max_calls": 4,
+    "attempts_per_file": 1,
+    "sdk_retry_attempts": 1,
+    "sdk_retries": 0,
+    "harness_retries": 0,
+    "sdk_version": "1.75.0",
+    "prompt": "Listen to the attached warehouse worker audio exactly as recorded. Produce a faithful raw transcription in the spoken language(s), preserving negations and corrections. Then extract only explicitly spoken received and damaged counts for the known items Assam Tea and Butter Biscuits. Match an item only when its spoken name or unambiguous translation is heard; otherwise use unknown. Do not infer, calculate, repair, normalize a mistaken number to a likely value, or invent any quantity from context. If a field or item is unclear or not spoken, output null for that count and explain uncertainty. If an explicit correction is spoken, report the corrected value only if the replacement is unambiguous, and retain the original correction wording in raw_transcription and evidence_text. There is no previous receipt state available. Never execute a business action or approve anything. Return the requested JSON only.",
+    "response_schema": {
+      "type": "object",
+      "properties": {
+        "raw_transcription": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "uncertain": {
+          "type": "boolean"
+        },
+        "uncertainty_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "item": {
+                "type": "string",
+                "enum": [
+                  "Assam Tea",
+                  "Butter Biscuits",
+                  "unknown"
+                ]
+              },
+              "received": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "damaged": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "explicit_correction": {
+                "type": "boolean"
+              },
+              "evidence_text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "item",
+              "received",
+              "damaged",
+              "explicit_correction",
+              "evidence_text"
+            ]
+          }
+        }
+      },
+      "required": [
+        "raw_transcription",
+        "language",
+        "uncertain",
+        "uncertainty_reason",
+        "observations"
+      ]
+    },
+    "config": {
+      "temperature": 0,
+      "thinking_level": "LOW",
+      "max_output_tokens": 4096,
+      "candidate_count": 1
+    },
+    "cases": [
+      {
+        "case": "hindi-initial",
+        "filename": "hi-IN-initial.wav",
+        "sha256": "8416674ff0f49426ca79a51059dd4e939a61ce6d4392d8bf119f1af7d276cde0",
+        "sample_rate": 16000,
+        "channels": 1,
+        "sample_width": 2,
+        "seconds": 8.4510625,
+        "path": ".local/audio/regional-v2/hi-IN-initial.wav"
+      },
+      {
+        "case": "hindi-correction",
+        "filename": "hi-IN-correction.wav",
+        "sha256": "39c39aa729d95b48d995c2f8baabc8d58d3302df7de49cea158300a275a42368",
+        "sample_rate": 16000,
+        "channels": 1,
+        "sample_width": 2,
+        "seconds": 8.276875,
+        "path": ".local/audio/regional-v2/hi-IN-correction.wav"
+      },
+      {
+        "case": "telugu-initial",
+        "filename": "telugu-mixed-initial.wav",
+        "sha256": "24f70ffadfed5c6dfc5286465454cf04121049177deed6cad4a099fe122c79b9",
+        "sample_rate": 16000,
+        "channels": 1,
+        "sample_width": 2,
+        "seconds": 9.690125,
+        "path": ".local/audio/telugu-mixed-initial.wav"
+      },
+      {
+        "case": "telugu-correction",
+        "filename": "telugu-mixed-correction.wav",
+        "sha256": "e0c7b30a3b16f24af9d320bb66cc2774c13ae2c21d9f2391c4eceba35c3109f4",
+        "sample_rate": 16000,
+        "channels": 1,
+        "sample_width": 2,
+        "seconds": 10.0986875,
+        "path": ".local/audio/telugu-mixed-correction.wav"
+      }
+    ],
+    "config_delta": [
+      "Explicit max_output_tokens4096 (old cohort unspecified)",
+      "Explicit candidate_count1 (old cohort default)",
+      "LOW retained as lowest supported3.8Flash level; MINIMAL not supported"
+    ],
+    "capture_order": [
+      "Persist raw HTTP body via response hook",
+      "Persist HTTP usage/finish reason",
+      "Persist SDK response/usage/finish reason",
+      "Extract visible text",
+      "Parse JSON and validate schema"
+    ],
+    "offline_validation": "21 deterministic tests passed before any real call; SDK exercised only through httpx.MockTransport",
+    "sources": [
+      "https://aistudio.google.com/docs/models/gemini-3.8-flash",
+      "https://aistudio.google.com/docs/thinking"
+    ],
+    "production_changes": false,
+    "firestore_used": false,
+    "live_used": false,
+    "evaluation": "Compare outputs to provenance only after all4calls; never send expected quantities, receipt state, filenames, or previous transcripts. Preserve every outcome. No recognition or production integration claim from successful parsing.",
+    "source_hashes": {
+      "probe.py": "286d7553d0a2f80a6c50456e60755b82eab1d7b9427f3fa6351b543a874e8411",
+      "test_probe.py": "bbf6efa4547997d58682946139424d62af310791e0646b826000c7cb986ccf27",
+      "run.py": "dfe8a15e2c6c684cf5dbfd1e417cff300006fa9aa79d82064b1d791eb60eba8a"
+    },
+    "previous_cohort_unchanged": ".local/audio-verifier-probe-20261206"
+  },
+  "evaluation": {
+    "evaluated_after_all_calls": true,
+    "cohort_usable": 3,
+    "cohort_attempts": 4,
+    "production_integration": false,
+    "cases": [
+      {
+        "case": "hindi-initial",
+        "expected_scenario": {
+          "Assam Tea": [
+            98,
+            5
+          ],
+          "Butter Biscuits": [
+            40,
+            0
+          ]
+        },
+        "observed": {
+          "Assam Tea": [
+            98,
+            5
+          ],
+          "Butter Biscuits": [
+            40,
+            0
+          ]
+        },
+        "matches_scenario": true,
+        "provenance": "Exact retained Hindi TTS text/hash in .local/audio/regional-v2/manifest.json",
+        "usable": true,
+        "latency_ms": 37356.0,
+        "http_status": 200,
+        "finish_reasons": [
+          "STOP"
+        ],
+        "error_type": null,
+        "error_code": null
+      },
+      {
+        "case": "hindi-correction",
+        "expected_scenario": {
+          "Assam Tea": [
+            98,
+            2
+          ],
+          "Butter Biscuits": [
+            40,
+            0
+          ]
+        },
+        "observed": {
+          "Assam Tea": [
+            98,
+            2
+          ],
+          "Butter Biscuits": [
+            40,
+            0
+          ]
+        },
+        "matches_scenario": true,
+        "provenance": "Exact retained Hindi TTS text/hash in .local/audio/regional-v2/manifest.json",
+        "usable": true,
+        "latency_ms": 55100.0,
+        "http_status": 200,
+        "finish_reasons": [
+          "STOP"
+        ],
+        "error_type": null,
+        "error_code": null,
+        "same_hash_as_observed_live_failure": true,
+        "live_report": ".local/normal-repeat-locale-matrix-20261206/normal-repeat-hindi.json",
+        "comparison": "Independent output differs from Live correction ASR5 and saved damaged5"
+      },
+      {
+        "case": "telugu-initial",
+        "expected_scenario": {
+          "Assam Tea": [
+            98,
+            5
+          ],
+          "Butter Biscuits": [
+            40,
+            0
+          ]
+        },
+        "observed": {
+          "Assam Tea": [
+            98,
+            5
+          ],
+          "Butter Biscuits": [
+            40,
+            0
+          ]
+        },
+        "matches_scenario": true,
+        "provenance": "Retained intended scenario/protocol and unchanged audio hash; original Telugu TTS source-text manifest is unavailable",
+        "usable": true,
+        "latency_ms": 57456.5,
+        "http_status": 200,
+        "finish_reasons": [
+          "STOP"
+        ],
+        "error_type": null,
+        "error_code": null,
+        "same_hash_as_observed_live_failure": true,
+        "live_report": ".local/normal-repeat-locale-matrix-20261206/normal-repeat-telugu.json",
+        "comparison": "Independent output has98/40 rather than Live ambiguous90,8/40,3; not an automatic repair rule"
+      },
+      {
+        "case": "telugu-correction",
+        "expected_scenario": {
+          "Assam Tea": [
+            98,
+            2
+          ],
+          "Butter Biscuits": [
+            40,
+            0
+          ]
+        },
+        "observed": null,
+        "matches_scenario": null,
+        "provenance": "Retained intended scenario/protocol and unchanged audio hash; original Telugu TTS source-text manifest is unavailable",
+        "usable": false,
+        "latency_ms": 58924.0,
+        "http_status": 504,
+        "finish_reasons": [],
+        "error_type": "ServerError",
+        "error_code": 504
+      }
+    ],
+    "known_usage_three_successful_responses": {
+      "prompt_tokens": 1169,
+      "candidate_tokens": 626,
+      "reported_thought_tokens": 184,
+      "total_tokens": 1979,
+      "failed_call_usage": "Not returned; not treated as zero cost"
+    }
+  },
+  "results": [
+    {
+      "case": "hindi-initial",
+      "expected_scenario": {
+        "Assam Tea": [
+          98,
+          5
+        ],
+        "Butter Biscuits": [
+          40,
+          0
+        ]
+      },
+      "observed": {
+        "Assam Tea": [
+          98,
+          5
+        ],
+        "Butter Biscuits": [
+          40,
+          0
+        ]
+      },
+      "matches_scenario": true,
+      "provenance": "Exact retained Hindi TTS text/hash in .local/audio/regional-v2/manifest.json",
+      "usable": true,
+      "latency_ms": 37356.0,
+      "http_status": 200,
+      "finish_reasons": [
+        "STOP"
+      ],
+      "error_type": null,
+      "error_code": null,
+      "fixture": {
+        "case": "hindi-initial",
+        "filename": "hi-IN-initial.wav",
+        "sha256": "8416674ff0f49426ca79a51059dd4e939a61ce6d4392d8bf119f1af7d276cde0",
+        "sample_rate": 16000,
+        "channels": 1,
+        "sample_width": 2,
+        "seconds": 8.4510625,
+        "path": ".local/audio/regional-v2/hi-IN-initial.wav"
+      },
+      "returned_model_version": "gemini-3.8-flash",
+      "output": {
+        "raw_transcription": "असम चाय 98 कार्टन मिले, 5 खराब, बटर बिस्कुट 40 कार्टन मिले, शून्य खराब। यह गिनती सेव करो।",
+        "language": "hi",
+        "uncertain": false,
+        "uncertainty_reason": null,
+        "observations": [
+          {
+            "item": "Assam Tea",
+            "received": 98,
+            "damaged": 5,
+            "explicit_correction": false,
+            "evidence_text": "असम चाय 98 कार्टन मिले, 5 खराब"
+          },
+          {
+            "item": "Butter Biscuits",
+            "received": 40,
+            "damaged": 0,
+            "explicit_correction": false,
+            "evidence_text": "बटर बिस्कुट 40 कार्टन मिले, शून्य खराब"
+          }
+        ]
+      },
+      "usage_metadata": {
+        "cache_tokens_details": null,
+        "cached_content_token_count": null,
+        "candidates_token_count": 210,
+        "candidates_tokens_details": null,
+        "prompt_token_count": 381,
+        "prompt_tokens_details": [
+          {
+            "modality": "AUDIO",
+            "token_count": 212
+          },
+          {
+            "modality": "TEXT",
+            "token_count": 169
+          }
+        ],
+        "thoughts_token_count": 184,
+        "tool_use_prompt_token_count": null,
+        "tool_use_prompt_tokens_details": null,
+        "total_token_count": 775,
+        "traffic_type": null
+      },
+      "raw_http_sha256": "2a64da202451d2ea047e67b14f6196cad36f54faf051b85ebaecac00e2abed3e",
+      "failure_kind": null,
+      "error_phase": null
+    },
+    {
+      "case": "hindi-correction",
+      "expected_scenario": {
+        "Assam Tea": [
+          98,
+          2
+        ],
+        "Butter Biscuits": [
+          40,
+          0
+        ]
+      },
+      "observed": {
+        "Assam Tea": [
+          98,
+          2
+        ],
+        "Butter Biscuits": [
+          40,
+          0
+        ]
+      },
+      "matches_scenario": true,
+      "provenance": "Exact retained Hindi TTS text/hash in .local/audio/regional-v2/manifest.json",
+      "usable": true,
+      "latency_ms": 55100.0,
+      "http_status": 200,
+      "finish_reasons": [
+        "STOP"
+      ],
+      "error_type": null,
+      "error_code": null,
+      "same_hash_as_observed_live_failure": true,
+      "live_report": ".local/normal-repeat-locale-matrix-20261206/normal-repeat-hindi.json",
+      "comparison": "Independent output differs from Live correction ASR5 and saved damaged5",
+      "fixture": {
+        "case": "hindi-correction",
+        "filename": "hi-IN-correction.wav",
+        "sha256": "39c39aa729d95b48d995c2f8baabc8d58d3302df7de49cea158300a275a42368",
+        "sample_rate": 16000,
+        "channels": 1,
+        "sample_width": 2,
+        "seconds": 8.276875,
+        "path": ".local/audio/regional-v2/hi-IN-correction.wav"
+      },
+      "returned_model_version": "gemini-3.8-flash",
+      "output": {
+        "raw_transcription": "असम चाय 98 कार्टन मिले दो खराब, बटर बिस्कुट 40 कार्टन मिले शून्य खराब, यह गिनती सेव करो",
+        "language": "hi",
+        "uncertain": false,
+        "uncertainty_reason": null,
+        "observations": [
+          {
+            "item": "Assam Tea",
+            "received": 98,
+            "damaged": 2,
+            "explicit_correction": false,
+            "evidence_text": "असम चाय 98 कार्टन मिले दो खराब"
+          },
+          {
+            "item": "Butter Biscuits",
+            "received": 40,
+            "damaged": 0,
+            "explicit_correction": false,
+            "evidence_text": "बटर बिस्कुट 40 कार्टन मिले शून्य खराब"
+          }
+        ]
+      },
+      "usage_metadata": {
+        "cache_tokens_details": null,
+        "cached_content_token_count": null,
+        "candidates_token_count": 203,
+        "candidates_tokens_details": null,
+        "prompt_token_count": 376,
+        "prompt_tokens_details": [
+          {
+            "modality": "AUDIO",
+            "token_count": 207
+          },
+          {
+            "modality": "TEXT",
+            "token_count": 169
+          }
+        ],
+        "thoughts_token_count": null,
+        "tool_use_prompt_token_count": null,
+        "tool_use_prompt_tokens_details": null,
+        "total_token_count": 579,
+        "traffic_type": null
+      },
+      "raw_http_sha256": "857c4454909d3c773bd34f6a9d58fcdd4a5acbd9e1e0cb7e2480084a45a1d720",
+      "failure_kind": null,
+      "error_phase": null
+    },
+    {
+      "case": "telugu-initial",
+      "expected_scenario": {
+        "Assam Tea": [
+          98,
+          5
+        ],
+        "Butter Biscuits": [
+          40,
+          0
+        ]
+      },
+      "observed": {
+        "Assam Tea": [
+          98,
+          5
+        ],
+        "Butter Biscuits": [
+          40,
+          0
+        ]
+      },
+      "matches_scenario": true,
+      "provenance": "Retained intended scenario/protocol and unchanged audio hash; original Telugu TTS source-text manifest is unavailable",
+      "usable": true,
+      "latency_ms": 57456.5,
+      "http_status": 200,
+      "finish_reasons": [
+        "STOP"
+      ],
+      "error_type": null,
+      "error_code": null,
+      "same_hash_as_observed_live_failure": true,
+      "live_report": ".local/normal-repeat-locale-matrix-20261206/normal-repeat-telugu.json",
+      "comparison": "Independent output has98/40 rather than Live ambiguous90,8/40,3; not an automatic repair rule",
+      "fixture": {
+        "case": "telugu-initial",
+        "filename": "telugu-mixed-initial.wav",
+        "sha256": "24f70ffadfed5c6dfc5286465454cf04121049177deed6cad4a099fe122c79b9",
+        "sample_rate": 16000,
+        "channels": 1,
+        "sample_width": 2,
+        "seconds": 9.690125,
+        "path": ".local/audio/telugu-mixed-initial.wav"
+      },
+      "returned_model_version": "gemini-3.8-flash",
+      "output": {
+        "raw_transcription": "Assam tea 98 cartons వచ్చాయి, 5 cartons damage. Butter biscuits లు 40 cartons వచ్చాయి, 0 damage. ఈ లెక్కలు save చెయ్.",
+        "language": "te",
+        "uncertain": false,
+        "uncertainty_reason": null,
+        "observations": [
+          {
+            "item": "Assam Tea",
+            "received": 98,
+            "damaged": 5,
+            "explicit_correction": false,
+            "evidence_text": "Assam tea 98 cartons వచ్చాయి, 5 cartons damage"
+          },
+          {
+            "item": "Butter Biscuits",
+            "received": 40,
+            "damaged": 0,
+            "explicit_correction": false,
+            "evidence_text": "Butter biscuits లు 40 cartons వచ్చాయి, 0 damage"
+          }
+        ]
+      },
+      "usage_metadata": {
+        "cache_tokens_details": null,
+        "cached_content_token_count": null,
+        "candidates_token_count": 213,
+        "candidates_tokens_details": null,
+        "prompt_token_count": 412,
+        "prompt_tokens_details": [
+          {
+            "modality": "AUDIO",
+            "token_count": 243
+          },
+          {
+            "modality": "TEXT",
+            "token_count": 169
+          }
+        ],
+        "thoughts_token_count": null,
+        "tool_use_prompt_token_count": null,
+        "tool_use_prompt_tokens_details": null,
+        "total_token_count": 625,
+        "traffic_type": null
+      },
+      "raw_http_sha256": "e5f190b4db8ee89b06f340e270050a5fc49a5901a810f0f36a5c4fdef16f89ec",
+      "failure_kind": null,
+      "error_phase": null
+    },
+    {
+      "case": "telugu-correction",
+      "expected_scenario": {
+        "Assam Tea": [
+          98,
+          2
+        ],
+        "Butter Biscuits": [
+          40,
+          0
+        ]
+      },
+      "observed": null,
+      "matches_scenario": null,
+      "provenance": "Retained intended scenario/protocol and unchanged audio hash; original Telugu TTS source-text manifest is unavailable",
+      "usable": false,
+      "latency_ms": 58924.0,
+      "http_status": 504,
+      "finish_reasons": [],
+      "error_type": "ServerError",
+      "error_code": 504,
+      "fixture": {
+        "case": "telugu-correction",
+        "filename": "telugu-mixed-correction.wav",
+        "sha256": "e0c7b30a3b16f24af9d320bb66cc2774c13ae2c21d9f2391c4eceba35c3109f4",
+        "sample_rate": 16000,
+        "channels": 1,
+        "sample_width": 2,
+        "seconds": 10.0986875,
+        "path": ".local/audio/telugu-mixed-correction.wav"
+      },
+      "returned_model_version": null,
+      "output": null,
+      "usage_metadata": null,
+      "raw_http_sha256": "953ee6e1124d2f3115cfd60c0b8bb3ced5f0004a0a93eb7bad92151c975d1ef9",
+      "failure_kind": null,
+      "error_phase": "http_response_captured"
+    }
+  ],
+  "raw_evidence": "Full HTTP bodies and SDK envelopes retained privately under .local/audio-verifier-diagnostic-20261206; no request credentials captured."
+}

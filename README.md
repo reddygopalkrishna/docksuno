@@ -2,13 +2,13 @@
 
 Voice-assisted warehouse receiving with revision-bound confirmation, supervisor approval and atomic Firestore posting. Built for Build with Google Gemini, PS 02.
 
-[Watch the guided, captioned 119-second demo and open the deck](https://reddygopalkrishna.github.io/docksuno/). It combines actual app captures, smooth zooms, synthetic narration, labeled click cues and real Gemini English/Kannada/Telugu audio. See [published synthetic evidence](docs/evidence/README.md) and [verification](docs/VERIFICATION.md) for the released automated tests and the separately reported voice failures/recoveries.
+[Open the reviewer sandbox](https://gale-stewart-pole-creature.trycloudflare.com) · [Watch the published demo and open the deck](https://reddygopalkrishna.github.io/docksuno/) · [Verification](docs/VERIFICATION.md)
 
-[Open the temporary reviewer sandbox](https://gale-stewart-pole-creature.trycloudflare.com). It contains synthetic data, uses the Gemini Developer API and depends on the host computer staying online. This is not a Cloud Run or Gemini Enterprise deployment.
+The interactive sandbox requires a named account supplied privately by the workspace administrator. It uses synthetic warehouse data, a local Firestore emulator, real self-hosted Odoo Inventory and Gemini Developer Live. Its temporary tunnel depends on the host computer staying online. Google Cloud hosting and Gemini Enterprise registration remain outstanding.
 
-## Run locally
+## Run locally with named login
 
-Requirements: Docker Desktop running, Node.js 22+ with npm, Python and [uv](https://docs.astral.sh/uv/). The Google emulator container includes its required Java runtime; no host Java/Firebase CLI installation or Cloud Billing is needed.
+Requirements: Docker Desktop running, Node.js 22+ with npm, Python and [uv](https://docs.astral.sh/uv/). The pinned Google emulator container supplies Java; host Java/Firebase CLI and Cloud Billing are not required.
 
 ```sh
 git clone https://github.com/reddygopalkrishna/docksuno.git
@@ -16,55 +16,90 @@ cd docksuno
 ./scripts/dev.sh
 ```
 
-Open **http://localhost:5173**. The script installs locked dependencies, starts Firestore on localhost:8085, starts the API on localhost:8000 and serves the interface on localhost:5173. Ctrl+C stops the services and exports emulator state. Logs are in `.local/logs/`; exported data is in `.local/firestore/`. Export-on-stop protects graceful restarts, not unexpected machine/container failure.
+Keep that terminal running. Once it reports ready, use a second terminal in the repository to provision the local synthetic reviewer accounts:
 
-For native voice configuration, create a private `.env` from `.env.example` only if it does not already exist; the launcher reads it for the backend. Keep `GOOGLE_CLOUD_PROJECT=demo-docksuno` for local warehouse data and use `GEMINI_CLOUD_PROJECT` for a separate authenticated Google Cloud model project. Browser voice and transcript mode need no Gemini key.
+```sh
+uv run --project backend python scripts/seed_review_users.py --prefix ''
+```
 
-The container uses Google's official pinned emulator image. Database writes go through the Python Firestore server client. The browser has no direct database access. Local data is a synthetic warehouse sandbox, not a customer WMS.
+Open **http://localhost:5173**. Sign in with `reviewer.operator` or `reviewer.supervisor` and the corresponding generated password from the private `.local/auth/reviewer-credentials.json` file. The script prints the file path, never passwords. The file is ignored by Git, mode 0600 inside a mode 0700 directory; do not copy it into the frontend, repository, video or public submission. There is no self-signup or client-side role assignment. These are named prototype accounts, not verified employee identities or Google SSO. See [authentication](docs/AUTHENTICATION.md).
+
+The launcher installs locked dependencies, starts Firestore on localhost:8085, API on localhost:8000 and UI on localhost:5173. Ctrl+C stops the services and exports emulator state. Logs and exports are under ignored `.local/`. Export-on-stop protects graceful restarts, not machine/container failure. Provisioning is idempotent; an explicit `--rotate` replaces passwords and invalidates old sessions.
+
+If configuring native voice, copy `.env.example` to a private `.env` only when `.env` does not already exist. Keep `DOCKSUNO_DEV_AUTH=0` and `GOOGLE_CLOUD_PROJECT=demo-docksuno` for local data. Native provider credentials stay server-side. The browser has no direct database credentials.
 
 ## Try the complete flow
 
-1. Create a new delivery for PO **4821**.
-2. Enter or speak **“Tea 98 received, five damaged.”**
-3. Correct it with **“Tea two damaged.”** The previous confirmation/approval is cleared.
-4. Count the other line with **“Biscuits 40 received, zero damaged.”**
-5. Read back and review the quantities. Tea must show **96 saleable, 2 quarantined, 2 missing**.
-6. Tap to confirm this revision. Open the supervisor review and approve it.
-7. Post the receipt, inspect stock and the discrepancy case, then retry posting. The receipt IDs and stock balances must remain unchanged.
-8. Try returning a discrepancy for recount, or reverse a committed receipt with a supervisor reason.
+1. Sign in as the named operator and open a new delivery for PO 4821.
+2. Count **“For Assam Tea, received 98 cartons, 5 damaged. For Butter Biscuits, received 40 cartons, 0 damaged.”** Use ordinary speech; the explicit product names are the tested English fixture phrasing.
+3. Correct it: **“For Assam Tea, damaged 2 cartons.”** Prior confirmation and approval are invalidated. The complete tea line must show **96 saleable, 2 quarantined, 2 missing**.
+4. Complete readback, review every line, stop the microphone and tap confirmation for that revision.
+5. Sign out and sign in with the named supervisor. Open the same receipt, review its exact revision and approve, or return it for recount.
+6. Sign back in as operator, post and retry posting. The receipt IDs and stock contribution must stay unchanged.
+7. When the optional Odoo sandbox is enabled, manually synchronize the posted revision. Its separate status shows actual transfer references and retry outcomes.
+8. A supervisor can reverse a committed receipt, then synchronize the separate Odoo return. Audit history remains visible.
 
-Both demo roles are intentionally available for local testing. Their credentials are separate and the API enforces their permissions. They are not production identity management. Cloud mode rejects the default tokens.
+Navigation does not change the signed-in account's permissions. The model cannot perform the human confirmation or approval. The local Firestore posting and external WMS synchronization are separate transactions; external failures are visible and retryable.
 
-## Voice modes
+## Voice modes and evidence
 
-- **Local browser speech** uses browser recognition and speech synthesis where supported. Recognition may need a browser vendor's network service. Use Chrome when the embedded browser does not expose speech recognition. Microphone permission is required.
-- **Transcript/scenario mode** runs the real backend validation and transaction flow using text. It is labeled as development replay and does not establish audio/noise accuracy.
-- **Gemini Live** requires a configured real provider connection. Credentials stay server-side. Availability, exact model and verification status must be checked separately; local operation does not mean native Gemini audio has been verified.
+**English is the verified primary demo path. Hindi/Hinglish, Telugu-English and Kannada remain experimental.** Successful regional examples and recoveries exist, but the latest frozen four-locale regression completed 2/4 flows; retained failures include incorrect or extra ASR numbers safely blocked from posting. This is not a 24-case human dock-noise evaluation. See [voice reliability](docs/VOICE_RELIABILITY.md).
 
-For the separately verified Developer API route, set `GEMINI_LIVE_PROVIDER=developer`, `GEMINI_LIVE_MODEL=gemini-4-live`, `GEMINI_LIVE_API_VERSION=v1beta` and `GEMINI_API_KEY` in the private `.env`, then restart the launcher. This does not establish Google Cloud or Gemini Enterprise integration. Configured Gemini becomes the default unless a mode was explicitly selected for the browser session. Native readback waits for audio playback to finish; stop the microphone, then tap confirmation. No model tool can perform human confirmation or approval.
+- **Gemini Live:** the separately verified Developer route uses `GEMINI_LIVE_PROVIDER=developer`, `GEMINI_LIVE_MODEL=gemini-4-live`, `GEMINI_LIVE_API_VERSION=v1beta` and a private `GEMINI_API_KEY`. Restart the local launcher after changing configuration. Native readback waits for actual playback completion before human confirmation. Public HTTPS named-cookie native correction/readback/post/retry/Odoo reversal passed in one declared synthetic-audio run; microphone/noise performance is a separate measurement.
+- **Browser speech:** a labeled development aid using browser recognition/synthesis where available. Recognition may use the browser vendor's network service; microphone permission is required.
+- **Transcript/scenario replay:** runs real validation and transaction logic without native audio. It does not measure speech recognition or noise accuracy.
 
-`backend/.venv/bin/python scripts/verify_live.py --check` checks configuration without a provider call. `--run` deliberately opens a real provider session with synthetic data, tests the workflow and reverses its stock contribution. WAV fixtures and `--barge-in` test synthetic audio separately from a physical microphone. See the script help and verification report for limitations.
+Check configuration without a provider call:
 
-## Tests
+```sh
+uv run --project backend python scripts/verify_live.py --check
+```
+
+Run a deliberate native test against your already configured local server using the published unchanged synthetic English WAVs:
+
+```sh
+DOCKSUNO_BASE_URL=http://127.0.0.1:8000 uv run --project backend python scripts/verify_live.py --run \
+  --credentials-file .local/auth/reviewer-credentials.json \
+  --initial-audio fixtures/voice/english-initial.wav \
+  --correction-audio fixtures/voice/english-correction.wav
+```
+
+This opens one real provider session and exercises synthetic correction/readback/review/post/retry/reversal. It defaults to API-simulated human actions; `--browser-approval` instead waits for actual browser confirmation/approval/posting, then performs automated cleanup. Add `--wms` only for a configured isolated Odoo-enabled server; otherwise Odoo is not required. For a remote server, use its HTTPS origin and privately provisioned credentials. See [fixture provenance](fixtures/voice/manifest.json) and [verification](docs/VERIFICATION.md).
+
+Reports default to a unique ignored `.local/live-smoke-*.json` path. Explicit `--report` paths must be new: old failed reports are never overwritten. Test sessions are revoked on exit. No `--run` occurs without a credentials file or explicit `--dev-auth`; `--check` uses only status GETs and no login/provider call.
+
+Legacy bearer harness authentication is **off by default**. It requires `DOCKSUNO_DEV_AUTH=1` on an isolated local server plus the harness's explicit `--dev-auth` option and both token environment variables. Public sandbox and cloud mode reject it even if the flag is set. Do not enable it on a public endpoint.
+
+## Optional real Odoo sandbox
+
+Odoo 18 Community Inventory and Postgres 17 run on private Docker resources with synthetic data. Start/setup details and exact opt-in configuration are in [WMS integration](docs/WMS_INTEGRATION.md). Only synthetic `WMS-SYNTH-` deliveries in the permitted `wms_` or `review_` local namespaces can synchronize; the ordinary default local namespace intentionally cannot. Odoo credentials remain server-side, its web port binds loopback, and its port is never tunneled. This is real WMS software with demo stock, not a customer integration.
+
+For the bounded packaged review deployment, provision named accounts in the review namespace before starting it:
+
+```sh
+uv run --project backend python scripts/seed_review_users.py --prefix review_
+```
+
+Follow [review sandbox setup](infra/REVIEW_SANDBOX.md) for the container/tunnel and optional WMS attachment. It limits voice to 20 starts per process, 2 concurrent sessions and 180 seconds per session. These are demo bounds, not an availability commitment.
+
+## Tests and project map
 
 ```sh
 ./scripts/test.sh
 ```
 
-The workflow tests use the real Firestore emulator and isolated collection prefixes. They should never reset the interactive demo data. See `docs/VERIFICATION.md` for recorded outcomes when available.
+The final source passed **208 backend tests and 46 frontend tests (254 total)**, plus the production frontend build. This includes 14 offline tests for the reusable named-cookie smoke harness, added after the 240-test application deployment proof. Tests use isolated Firestore prefixes and do not reset interactive data. See [verification](docs/VERIFICATION.md).
 
-## Project map
+- `frontend/`: login, receiving, supervisor, inventory, WMS status and activity.
+- `backend/docksuno/`: session auth, validated APIs, Firestore transactions, ADK/Live and optional Odoo adapter.
+- `backend/tests/`: meaningful workflow, permissions, session, concurrency, voice and integration tests.
+- `docs/`: PRD, architecture, contracts, measured evidence, economics and submission runbook.
+- `infra/`, `compose.yaml`, `Dockerfile`: local emulator/WMS and Google deployment preparation.
 
-- `frontend/` — receiving, supervisor, inventory and activity interface.
-- `backend/docksuno/` — validated APIs, Firestore transactions, voice adapter and ADK tools.
-- `backend/tests/` — workflow, permissions, concurrency and transcript tests.
-- `docs/` — PRD, architecture, API contract, evaluation, build plan and submission runbook.
-- `infra/`, `compose.yaml`, `Dockerfile` — local emulator and Google deployment preparation.
+## Google and submission status
 
-## Google submission status
+The submitted target stack is Google Cloud Gemini Live + Python ADK + Cloud Run + Firestore + Agent Runtime/Gemini Enterprise + Cloud Logging. Developer API native audio, ADK orchestration, emulator transactions, named web supervision and self-hosted Odoo are demonstrated. Actual Cloud Live, Cloud Run/Cloud Firestore and Gemini Enterprise registration are not demonstrated; account setup remains blocked. Local substitutes do not complete those commitments.
 
-The intended submission stack is Google Cloud Gemini Live + Python ADK + Cloud Run + Firestore + Agent Runtime/Gemini Enterprise + Cloud Logging. Real Developer API audio output, ADK count corrections and native browser readback have been observed; see `docs/VERIFICATION.md` for exact evidence and remaining audio-input checks. Local Firestore and the supervisor test screen are development implementations. Cloud model access, Cloud Run deployment and Gemini Enterprise registration remain outstanding. See `docs/GOOGLE_CLOUD.md`, `infra/DEPLOYMENT.md` and `docs/SUBMISSION.md`.
+The prototype submission form is accessible. **Final submission is on hold at the participant's request**; no final submission or organizer message is implied by these files. See [submission checklist](docs/SUBMISSION.md), [Google integration audit](docs/GOOGLE_INTEGRATION_AUDIT.md) and [economics](docs/ECONOMICS.md). The original ₹2.50 net-saving claim is unproven; measured resource units, retry-inclusive estimates and seat/hosting sensitivity are separated from unmeasured human baseline and shrinkage assumptions.
 
-A bounded temporary public review sandbox can serve the packaged app while billing is unavailable. It uses isolated emulator records and the Developer API; it does not complete Google Cloud hosting or Gemini Enterprise integration. Its URL depends on this computer staying online. See [review sandbox setup and limits](infra/REVIEW_SANDBOX.md).
-
-Never commit `.env` files, cloud credentials or real warehouse information. Provider/model/hosting/seat costs and accuracy targets are not measured results until the evaluation is run.
+Never commit private credentials, coupon/account details or real warehouse information. Publish only curated synthetic evidence and final media exports.

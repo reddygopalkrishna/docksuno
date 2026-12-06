@@ -106,3 +106,25 @@ def test_global_rate_limit_cannot_be_bypassed_with_different_client_ips():
     with TestClient(app, client=('first', 1)) as first, TestClient(app, client=('second', 2)) as second:
         assert first.get('/api/test').status_code == 200
         assert second.get('/api/test').status_code == 429
+
+
+def test_public_voice_budget_not_consumed_by_unauthenticated_attempts(monkeypatch):
+    from fastapi import HTTPException
+    from starlette.websockets import WebSocketDisconnect
+    from docksuno.auth import AuthStore
+    monkeypatch.setattr('docksuno.dependencies.get_service', lambda: object())
+    def session(self, token):
+        if token != 'test-authenticated-session':
+            raise HTTPException(401)
+        return 'id', {'role': 'operator'}, {}
+    monkeypatch.setattr(AuthStore, 'session', session)
+    with TestClient(review_app(max_sessions=1, authenticated_only=True)) as client:
+        for _ in range(3):
+            with pytest.raises(WebSocketDisconnect) as error:
+                with client.websocket_connect('/voice', headers={'Origin': 'http://testserver'}):
+                    pass
+            assert error.value.code == 1008
+        client.cookies.set('docksuno_session', 'test-authenticated-session')
+        with client.websocket_connect('/voice', headers={'Origin': 'http://testserver'}) as ws:
+            ws.send_text('authenticated')
+            assert ws.receive_text() == 'authenticated'

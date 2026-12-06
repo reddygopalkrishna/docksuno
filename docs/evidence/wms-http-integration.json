@@ -1,0 +1,72 @@
+{
+  "verified": true,
+  "receipt_id": "6dceeaf3250644c6aeb20c8c57c69fea",
+  "transport": "FastAPI TestClient -> authenticated real Odoo XML-RPC",
+  "provider_calls": 0,
+  "initial_status": {
+    "enabled": true,
+    "source_revision": 2,
+    "operation": "post",
+    "attempts": 0,
+    "state": "not_synced",
+    "message": "Internal receipt is recorded; external WMS sync is separate and has not run"
+  },
+  "posted": {
+    "enabled": true,
+    "source_revision": 2,
+    "operation": "post",
+    "attempts": 1,
+    "state": "synced",
+    "updated_at": "2026-12-06T05:28:13.990566+00:00",
+    "message": null,
+    "result": {
+      "state": "posted",
+      "picking_names": [
+        "WH/IN/00006",
+        "WH/IN/00007"
+      ],
+      "reversal_names": []
+    }
+  },
+  "retry": {
+    "enabled": true,
+    "source_revision": 2,
+    "operation": "post",
+    "attempts": 2,
+    "state": "synced",
+    "updated_at": "2026-12-06T05:28:14.180573+00:00",
+    "message": null,
+    "result": {
+      "state": "posted",
+      "picking_names": [
+        "WH/IN/00006",
+        "WH/IN/00007"
+      ],
+      "reversal_names": []
+    }
+  },
+  "operator_reversal_http_status": 403,
+  "reversed": {
+    "enabled": true,
+    "source_revision": 2,
+    "operation": "reverse",
+    "attempts": 1,
+    "state": "synced",
+    "updated_at": "2026-12-06T05:28:14.585274+00:00",
+    "message": null,
+    "result": {
+      "state": "reversed",
+      "picking_names": [
+        "WH/IN/00006",
+        "WH/IN/00007"
+      ],
+      "reversal_names": [
+        "WH/OUT/00005",
+        "WH/OUT/00006"
+      ]
+    }
+  },
+  "limitations": [
+    "Synthetic data and simulated HTTP role actions; browser UI verification separate."
+  ]
+}

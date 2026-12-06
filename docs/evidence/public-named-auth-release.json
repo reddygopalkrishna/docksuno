@@ -1,0 +1,227 @@
+{
+  "verified_at": "2026-12-06T06:23:32.759426+00:00",
+  "kind": "temporary-public-HTTPS-named-auth-release",
+  "base_url": "https://gale-stewart-pole-creature.trycloudflare.com",
+  "hosting": "Cloudflare Quick Tunnel to local Docker synthetic sandbox; not Cloud Run or Gemini Enterprise",
+  "release": {
+    "image_id": "sha256:4c82d78c11a63ec391a0a89374ccc148f6e575bbdf7b102095a6cf2a13cffec8",
+    "container_id": "927b3e8af37531aef2d505d64fa8bee45732b2168d9e64ebbbca0ff3ab4f4496",
+    "rollback_image": "docksuno:review-pre-auth",
+    "rollback_stopped_container": "docksuno-review-pre-auth",
+    "emulator_restarted": false,
+    "odoo_restarted": false,
+    "source_sha256": {
+      "backend/docksuno/auth.py": "b88aa1f03a0018875b76bf765666cdc75b7f156016e0e21deda8df74806b9a3f",
+      "backend/docksuno/auth_api.py": "6e0a48fe6a6c6a98b7a042023b9c7f768ccc2989d7d2703829e40e1af3bc055d",
+      "backend/docksuno/dependencies.py": "9bc5bf13468530f59041a8dd5224d86dea29188666528c8e9ef0c426e20101d8",
+      "backend/docksuno/main.py": "5ba1c93a51d17486e600df6dd44e737e7ef84c391a3b2e001e04742c93f62a00",
+      "backend/docksuno/voice.py": "6d8dc1b1e6bb4c56e1f0b49338ce467737901f98bf0bf3a44974f83c942aa140",
+      "backend/docksuno/agents.py": "71f2e3b01aa040ae342cdc87280b20de7dc9a81c6660b73acb152ad87a1813dc",
+      "backend/docksuno/limits.py": "c9f98f38c2d994ced205487fe84ed2ff2af90c10f00b5be70932faf913bf3637",
+      "frontend/src/AuthGate.tsx": "3dda8f86cc510d31aa67551ae3f7628eadf580d94a65b25c2ec63698c038d58a",
+      "frontend/src/App.tsx": "5224f1f95683b03cc6134ac333b07f6e09314d1cee0bfd939854cbfea74be0f4",
+      "frontend/src/api.ts": "d899a4543584e46cc4b347c95fc887b66d64f7eb0a8c02e4ed42c44324324dc9",
+      "frontend/src/voice.ts": "684bd1065e2882573a5ba6f524204fbd957b7146d99205563fb89795ee1b0dbd"
+    }
+  },
+  "http_security_checks": {
+    "anonymous_http_denied": true,
+    "legacy_bearer_denied": true,
+    "secure_httponly_samesite_cookie": true,
+    "login_me_server_role": true,
+    "csrf_rejected": true,
+    "foreign_origin_rejected": true,
+    "operator_approval_denied": true,
+    "supervisor_operator_write_denied": true,
+    "logout_revoked_cookie": true,
+    "persisted_wms_history": true
+  },
+  "anonymous_websocket_rejections_before_successful_native_session": 21,
+  "native": {
+    "provider": "developer",
+    "model": "gemini-4-live",
+    "auth_mode": "named_cookie_sessions",
+    "locale": "en-IN",
+    "input_mode": "audio_fixtures",
+    "native_microphone_verified": false,
+    "provider_attempts": 1,
+    "harness_provider_reconnect_attempts": 0,
+    "first_turn_counts_correct": true,
+    "correction_first_turn_counts_correct": true,
+    "first_turn_workflow_completed": true,
+    "clarification_attempts": 0,
+    "correction_clarification_attempts": 0,
+    "metrics": [
+      {
+        "name": "connection_to_first_audio_ms",
+        "value": 1394.3,
+        "scope": "session_greeting"
+      }
+    ],
+    "audio_bytes": 2805128,
+    "workflow_verified": true,
+    "reversed": true,
+    "wms_verified": true,
+    "logout_revocation_verified": true,
+    "receipt_id": "ad05484107444a2586f6f524210d1f80",
+    "final_receipt": {
+      "id": "ad05484107444a2586f6f524210d1f80",
+      "revision": 3,
+      "status": "reversed"
+    },
+    "wms_post": {
+      "enabled": true,
+      "source_revision": 3,
+      "operation": "post",
+      "attempts": 1,
+      "state": "synced",
+      "updated_at": "2026-12-06T06:22:40.171785+00:00",
+      "message": null,
+      "result": {
+        "state": "posted",
+        "picking_names": [
+          "WH/IN/00014",
+          "WH/IN/00015"
+        ],
+        "reversal_names": []
+      }
+    },
+    "wms_retry": {
+      "enabled": true,
+      "source_revision": 3,
+      "operation": "post",
+      "attempts": 2,
+      "state": "synced",
+      "updated_at": "2026-12-06T06:22:40.475697+00:00",
+      "message": null,
+      "result": {
+        "state": "posted",
+        "picking_names": [
+          "WH/IN/00014",
+          "WH/IN/00015"
+        ],
+        "reversal_names": []
+      }
+    },
+    "wms_reverse": {
+      "enabled": true,
+      "source_revision": 3,
+      "operation": "reverse",
+      "attempts": 1,
+      "state": "synced",
+      "updated_at": "2026-12-06T06:22:41.054107+00:00",
+      "message": null,
+      "result": {
+        "state": "reversed",
+        "picking_names": [
+          "WH/IN/00014",
+          "WH/IN/00015"
+        ],
+        "reversal_names": [
+          "WH/OUT/00013",
+          "WH/OUT/00014"
+        ]
+      }
+    },
+    "limitations": [
+      "Actual microphone capture and acoustic noise performance require a separate device test",
+      "Automated API review simulates human actions",
+      "Synthetic test receipt and audit records remain visible"
+    ]
+  },
+  "review_mode": "automated API actions simulate separate human roles; actual browser role flow is independently documented",
+  "reconciliation": {
+    "kind": "named-login-HTTPS-native-independent-readonly-reconciliation",
+    "receipt_id": "ad05484107444a2586f6f524210d1f80",
+    "revision": 3,
+    "status": "reversed",
+    "named_actors": [
+      "reviewer.operator",
+      "reviewer.supervisor"
+    ],
+    "wms_bridge": [
+      {
+        "id": 7,
+        "source_key": "docksuno:ad05484107444a2586f6f524210d1f80:3",
+        "state": "reversed",
+        "picking_ids": [
+          27,
+          26
+        ],
+        "reversal_ids": [
+          29,
+          28
+        ]
+      }
+    ],
+    "wms_quants": [
+      {
+        "id": 2,
+        "product_id": [
+          1,
+          "[TEA-100] Assam Tea \u2014 one carton"
+        ],
+        "location_id": [
+          8,
+          "WH/Stock"
+        ],
+        "quantity": 0.0,
+        "reserved_quantity": 0.0
+      },
+      {
+        "id": 4,
+        "product_id": [
+          2,
+          "[BIS-040] Butter Biscuits \u2014 one carton"
+        ],
+        "location_id": [
+          8,
+          "WH/Stock"
+        ],
+        "quantity": 0.0,
+        "reserved_quantity": 0.0
+      },
+      {
+        "id": 5,
+        "product_id": [
+          1,
+          "[TEA-100] Assam Tea \u2014 one carton"
+        ],
+        "location_id": [
+          17,
+          "WH/DockSuno Quarantine"
+        ],
+        "quantity": 0.0,
+        "reserved_quantity": 0.0
+      }
+    ],
+    "wms_net_zero": true,
+    "core_inventory": [
+      {
+        "sku": "BIS-040",
+        "name": "Butter Biscuits",
+        "quarantined": 0,
+        "saleable": 0
+      },
+      {
+        "sku": "RICE-020",
+        "name": "Sona Rice",
+        "quarantined": 0,
+        "saleable": 0
+      },
+      {
+        "sku": "TEA-100",
+        "name": "Assam Tea",
+        "quarantined": 0,
+        "saleable": 0
+      }
+    ],
+    "provider_calls": 0
+  },
+  "tests": {
+    "backend": 194,
+    "frontend": 46,
+    "total": 240,
+    "frontend_build": "passed"
+  }
+}

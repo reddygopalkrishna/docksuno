@@ -6,6 +6,9 @@ from pathlib import Path
 import time
 
 from fastapi import Depends, FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from .config import settings
@@ -23,12 +26,23 @@ async def lifespan(app):
 
 
 app = FastAPI(title="DockSuno receiving API", version="0.1.0", lifespan=lifespan)
+
+
+@app.exception_handler(RequestValidationError)
+async def bounded_validation_error(request, error):
+    if request.url.path == "/api/auth/login":
+        # Pydantic's normal response includes the rejected input. Never echo
+        # a password, even when it is malformed or exceeds the input bound.
+        return JSONResponse({"detail": "Provide a username and a password within the supported limits."}, status_code=422, headers={"Cache-Control": "no-store"})
+    return await request_validation_exception_handler(request, error)
+
+
 public_sandbox = os.getenv("DOCKSUNO_PUBLIC_SANDBOX") == "1"
 http_rate_limit = 180 if public_sandbox else (max(30, min(600, int(os.getenv("DOCKSUNO_HTTP_RATE_LIMIT", "180")))) if os.getenv("DOCKSUNO_MODE", "local") == "cloud" else 0)
 app.add_middleware(RequestBounds, max_body_bytes=32768, global_limit=public_sandbox, requests_per_minute=http_rate_limit)
 if public_sandbox:
-    app.add_middleware(PublicSandboxBounds)
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"], allow_credentials=False, allow_methods=["GET", "POST", "PATCH"], allow_headers=["Authorization", "Content-Type"])
+    app.add_middleware(PublicSandboxBounds, authenticated_only=True)
+app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"], allow_credentials=False, allow_methods=["GET", "POST", "PATCH"], allow_headers=["Authorization", "Content-Type", "X-CSRF-Token"])
 
 
 @app.middleware("http")
@@ -44,7 +58,7 @@ async def timing(request: Request, call_next):
 @app.get("/api/health")
 def health():
     config = settings()
-    return {"status": "ok", "database": "firestore-emulator" if config.emulator_host else "firestore", "voice_mode": "local", "demo_auth": config.demo_auth, "public_sandbox": public_sandbox}
+    return {"status": "ok", "database": "firestore-emulator" if config.emulator_host else "firestore", "voice_mode": "local", "demo_auth": config.demo_auth, "auth_mode": "named_sessions", "dev_auth": config.demo_auth, "public_sandbox": public_sandbox, "wms_enabled": os.getenv("DOCKSUNO_WMS_ENABLED", "0") == "1"}
 
 
 @app.get("/api/orders")
@@ -129,6 +143,11 @@ except ModuleNotFoundError as exc:
         raise
 else:
     app.include_router(voice_router)
+
+from .wms_api import router as wms_router
+app.include_router(wms_router)
+from .auth_api import router as auth_router
+app.include_router(auth_router)
 
 static_dir = Path(os.getenv("DOCKSUNO_STATIC_DIR", "../frontend/dist"))
 if static_dir.is_dir():

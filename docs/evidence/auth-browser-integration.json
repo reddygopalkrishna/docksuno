@@ -1,0 +1,46 @@
+{
+  "tested_at": "2026-12-06T06:06:47.422759+00:00",
+  "scope": "isolated localhost:8001; public release unchanged",
+  "input_mode": "typed sample counts and explicit visual review, no Gemini provider calls",
+  "receipt_id": "77076b37b6ca4ed2ba8401540c8e65a1",
+  "receipt_number": "RCV-77076B37B6",
+  "revision": 3,
+  "delivery_id": "WMS-SYNTH-AUTH-BROWSER-1206",
+  "checks": {
+    "named_operator_signin": true,
+    "operator_correction_5_to_2": true,
+    "separate_review_then_confirmation": true,
+    "operator_approval_disabled": true,
+    "logout_supervisor_login_preserves_exact_revision": true,
+    "named_supervisor_approval": true,
+    "operator_relogin_posts": true,
+    "posting_retry_same_receipt_and_case": true,
+    "authenticated_external_sync": true,
+    "operator_cannot_access_reversal_control": true,
+    "supervisor_relogin_reversal": true,
+    "supervisor_external_return": true,
+    "logout_clears_workspace": true,
+    "mobile_390_no_horizontal_overflow": true,
+    "mobile_login_inputs_height_px": 50,
+    "fixed_login_heading_color": "rgb(255, 255, 255)"
+  },
+  "odoo_receipts": [
+    "WH/IN/00010",
+    "WH/IN/00011"
+  ],
+  "odoo_returns": [
+    "WH/OUT/00009",
+    "WH/OUT/00010"
+  ],
+  "source_validation": {
+    "frontend_tests": 46,
+    "production_build": "passed"
+  },
+  "private_screenshots_directory": ".local/auth/browser-review",
+  "limitations": [
+    "This browser run used visual review and typed counts, not native audio.",
+    "Cookie/session expiry and wrong-role failures additionally covered by automated tests.",
+    "Physical mobile hardware not tested.",
+    "No public refresh or submission performed."
+  ]
+}

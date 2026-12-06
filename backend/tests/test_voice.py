@@ -234,6 +234,49 @@ def test_telugu_damage_only_native_alias_keeps_saved_received(receipt, damage_wo
     assert count_evidence_error(counts, receipt, text) is not None
 
 
+def test_worker_repeats_are_recorded_without_model_calls_and_never_guessed(receipt):
+    from docksuno.voice import ReceivedRepeatCheck
+    tracker = ReceivedRepeatCheck()
+    text = "Assam Tea 98 cartons వచ్చాయి, 5 cartons damaged. Butter Biscuits 40 cartons వచ్చాయి, 0 damaged. ఈ లెక్కలు సేవ్ చెయ్."
+    proposals = [{"line_id": "tea", "received": 98, "damaged": 5}, {"line_id": "biscuits", "received": 40, "damaged": 0}]
+    assert tracker.observe_transcript(text, receipt, 1)
+    assert tracker.observe_transcript(text, receipt, 1)  # Duplicate final event, not a second worker utterance.
+    assert tracker.check(proposals, receipt, 1) == {"tea": 98, "biscuits": 40}
+    assert tracker.observe_transcript(text, receipt, 2)
+    assert tracker.check(proposals, receipt, 2) == {}
+    assert receipt["lines"][0]["received"] is None
+    receipt["revision"] += 1
+    assert tracker.observe_transcript(text, receipt, 3)
+    assert tracker.check(proposals, receipt, 3) == {"tea": 98, "biscuits": 40}
+    assert not tracker.observe_transcript(text.replace("Butter Biscuits", "unknown milk"), receipt, 4)
+    assert not tracker.observe_transcript(text.replace("98", "maybe98"), receipt, 4)
+    assert tracker.check(proposals, receipt, 3) == {"tea": 98, "biscuits": 40}
+
+
+@pytest.mark.parametrize("carton_unit", ["ಕಾರ್ಟನ್", "ಕಾರಟನ್"])
+def test_exact_kannada_biscuit_variant_does_not_match_unknown_product_names(receipt, carton_unit):
+    from docksuno.voice import count_evidence_error
+    proposals = [{"line_id": "tea", "received": 98, "damaged": 5}, {"line_id": "biscuits", "received": 40, "damaged": 0}]
+    text = "ಅಸ್ಸಾಂ ಟೀ 98 ಕಾರ್ಟನ್ ಬಂದಿವೆ, 5 ಹಾಳಾಗಿವೆ. ಬಟರ್ ಬಿಸ್ಕೆತ್ತುಗಳು 40 ಪೆಟ್ಟಿಗೆಗಳು ಬಂದಿವೆ, 0 ಹಾಳಾಗಿವೆ. ಈ ಲೆಕ್ಕಗಳನ್ನು ಉಳಿಸಿ."
+    text = text.replace("ಕಾರ್ಟನ್", carton_unit)
+    assert count_evidence_error(proposals, receipt, text) is None
+    assert count_evidence_error(proposals, receipt, text.replace(carton_unit, carton_unit + "XYZ")) is not None
+    assert count_evidence_error(proposals, receipt, text.replace("98", "90")) is not None
+    assert count_evidence_error(proposals, receipt, text.replace("ಬಿಸ್ಕೆತ್ತುಗಳು", "ಬಿಸ್ಕೆತ್ತುಗಳುಹೊಸ")) is not None
+    assert count_evidence_error(proposals, receipt, text.replace("ಬಿಸ್ಕೆತ್ತುಗಳು", "milk")) is not None
+
+
+@pytest.mark.parametrize("product", ["Butter Biscuits ಗಳು", "Butter Biscuitsಗಳು", "ಬಟರ್ ಬಿಸ್ಕೆತ್ತುಗಳು ಗಳು"])
+def test_kannada_plural_is_scoped_to_known_product_boundary(receipt, product):
+    from docksuno.voice import count_evidence_error
+    counts = [{"line_id": "biscuits", "received": 40, "damaged": 0}]
+    text = f"{product} 40 ಪೆಟ್ಟಿಗೆಗಳು ಬಂದಿವೆ, 0 ಹಾಳಾಗಿವೆ. ಈ ಲೆಕ್ಕಗಳನ್ನು ಉಳಿಸಿ."
+    assert count_evidence_error(counts, receipt, text) is None
+    assert count_evidence_error(counts, receipt, text.replace(product, "unknown milk ಗಳು")) is not None
+    assert count_evidence_error(counts, receipt, text.replace(product, "Butter Biscuitsಗಳುಹೊಸ")) is not None
+    assert count_evidence_error([{**counts[0], "received": 39}], receipt, text) is not None
+
+
 def test_received_repeat_never_coerces_conflicting_numbers(receipt):
     from docksuno.voice import ReceivedRepeatCheck
     check = ReceivedRepeatCheck()
@@ -248,7 +291,8 @@ def test_received_repeat_never_coerces_conflicting_numbers(receipt):
     assert check.check(p98, receipt, 4) == {"tea": 98}  # Concurrent edit invalidates prior check.
 
 
-def test_regional_repeat_guard_requires_actual_second_worker_utterance(receipt, monkeypatch):
+@pytest.mark.parametrize("tool_timing", ["first_utterance", "after_second_utterance"])
+def test_regional_repeat_guard_requires_actual_second_worker_utterance(receipt, monkeypatch, tool_timing):
     import asyncio
     from types import SimpleNamespace
     from fastapi import FastAPI
@@ -270,8 +314,13 @@ def test_regional_repeat_guard_requires_actual_second_worker_utterance(receipt, 
             args = {"expected_revision": 1, "line_id": "tea", "received": 98, "damaged": 5}
             spoken = SimpleNamespace(text="Tea 98 received five damaged", finished=True)
             yield SimpleNamespace(**{**base, "input_transcription": spoken})
-            checks.append(await self.agent.before_tool_callback(tool, args, None))
-            checks.append(await self.agent.before_tool_callback(tool, args, None))
+            if tool_timing == "first_utterance":
+                checks.append(await self.agent.before_tool_callback(tool, args, None))
+                checks.append(await self.agent.before_tool_callback(tool, args, None))
+            else:
+                # The model asks conversationally without invoking a count tool.
+                # Both actual worker utterances must still count as evidence.
+                yield SimpleNamespace(**{**base, "output_transcription": SimpleNamespace(text="Repeat the received total.", finished=True)})
             assert not writes
             yield SimpleNamespace(**{**base, "input_transcription": spoken})
             checks.append(await self.agent.before_tool_callback(tool, args, None))
@@ -290,10 +339,13 @@ def test_regional_repeat_guard_requires_actual_second_worker_utterance(receipt, 
             ws.send_json({"type": "auth", "token": "operator-demo", "locale": "te-IN"})
             while not messages or messages[-1].get("type") != "turn_complete": messages.append(ws.receive_json())
             ws.send_json({"type": "end"})
-    assert checks[0]["code"] == "repeat_received_count"
-    assert checks[1]["status"] == 422
-    assert checks[2] is None and len(writes) == 1
-    assert any(m.get("code") == "repeat_received_count" for m in messages)
+    if tool_timing == "first_utterance":
+        assert checks[0]["code"] == "repeat_received_count"
+        assert "Normal number speech is valid" in checks[0]["error"]
+        assert "individual digits are optional" in checks[0]["error"]
+        assert checks[1]["status"] == 422
+        assert any(m.get("code") == "repeat_received_count" for m in messages)
+    assert checks[-1] is None and len(writes) == 1
 
 
 @pytest.mark.parametrize("locale", ["fr-FR", "", {"code": "te-IN"}])
@@ -324,6 +376,10 @@ def test_native_selected_locale_reaches_prompt_and_supported_sdk_config(receipt,
         def __init__(self, **kwargs):
             assert locale in kwargs["agent"].instruction
             assert "For a damage-only correction, fetch the current receipt and carry forward its already saved received total" in kwargs["agent"].instruction
+            if locale != "en-IN":
+                assert "Normal number speech such as 'ninety eight' is valid" in kwargs["agent"].instruction
+                assert "After every new valid count utterance, including a matching repeat, call the count tool again" in kwargs["agent"].instruction
+                assert "only an optional clarification aid, never an extra requirement" in kwargs["agent"].instruction
         async def close(self): pass
         async def run_live(self, **kwargs):
             config = kwargs["run_config"]

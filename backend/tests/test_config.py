@@ -9,7 +9,7 @@ def test_local_mode_rejects_live_project(monkeypatch):
         settings()
 
 
-def test_cloud_mode_rejects_demo_auth_and_emulator(monkeypatch):
+def test_cloud_mode_rejects_emulator_and_disables_legacy_auth(monkeypatch):
     monkeypatch.setenv("DOCKSUNO_MODE", "cloud")
     monkeypatch.setenv("GOOGLE_CLOUD_PROJECT", "cloud-project")
     monkeypatch.setenv("FIRESTORE_EMULATOR_HOST", "127.0.0.1:8085")
@@ -18,18 +18,16 @@ def test_cloud_mode_rejects_demo_auth_and_emulator(monkeypatch):
     monkeypatch.delenv("FIRESTORE_EMULATOR_HOST")
     monkeypatch.setenv("DOCKSUNO_OPERATOR_TOKEN", "operator-demo")
     monkeypatch.setenv("DOCKSUNO_SUPERVISOR_TOKEN", "supervisor-demo")
-    with pytest.raises(RuntimeError, match="non-demo"):
-        settings()
+    assert settings().demo_auth is False
 
 
-def test_cloud_mode_requires_distinct_role_credentials(monkeypatch):
+def test_cloud_mode_does_not_use_legacy_role_credentials(monkeypatch):
     monkeypatch.setenv("DOCKSUNO_MODE", "cloud")
     monkeypatch.setenv("GOOGLE_CLOUD_PROJECT", "cloud-project")
     monkeypatch.delenv("FIRESTORE_EMULATOR_HOST", raising=False)
     monkeypatch.setenv("DOCKSUNO_OPERATOR_TOKEN", "x" * 32)
     monkeypatch.setenv("DOCKSUNO_SUPERVISOR_TOKEN", "x" * 32)
-    with pytest.raises(RuntimeError, match="distinct"):
-        settings()
+    assert settings().demo_auth is False
 
 
 def test_public_sandbox_requires_isolated_local_data(monkeypatch):

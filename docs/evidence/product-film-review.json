@@ -1,0 +1,109 @@
+{
+  "date": "2026-12-06",
+  "status": "LOCAL_REVIEW_READY_NOT_SUBMITTED",
+  "artifacts": [
+    {
+      "file": "docs/submission/output/DockSuno_Product_Demo.mp4",
+      "bytes": 9116314,
+      "sha256": "5533ad00079daaa2482cacc143bcdbf04fbd35999063c4cac0e9468310058303",
+      "duration_seconds": 119.018,
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 1080,
+          "r_frame_rate": "30/1"
+        },
+        {
+          "codec_name": "aac",
+          "r_frame_rate": "0/0"
+        }
+      ],
+      "captions": "docs/submission/output/DockSuno_Product_Demo.en.vtt",
+      "captions_sha256": "c088c7422ec67d83a8325db4f95d07183a8b147b06d79c2dbb189a480d8d83a3",
+      "audio": {
+        "lufsIntegrated": -17.1,
+        "lufsShortTermMax": -14.2,
+        "samplePeakDb": -1.4,
+        "truePeakDb": -1.4,
+        "clipping": {
+          "count": 0,
+          "firstAt": null
+        }
+      },
+      "check": {
+        "ok": true,
+        "errors": 0,
+        "layout_issues": 0,
+        "contrast_issues": 0
+      }
+    },
+    {
+      "file": "docs/submission/output/DockSuno_Product_Walkthrough.mp4",
+      "bytes": 17527238,
+      "sha256": "e525b9e9ff4d33e6dabaa177423fee42a25ddfe55c9d9a1889016a4c8455d5e0",
+      "duration_seconds": 211.008,
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 1080,
+          "r_frame_rate": "30/1"
+        },
+        {
+          "codec_name": "aac",
+          "r_frame_rate": "0/0"
+        }
+      ],
+      "captions": "docs/submission/output/DockSuno_Product_Walkthrough.en.vtt",
+      "captions_sha256": "1da848220ed5879287ce3874967be82abf837efc797152717c5dd95c6ee2e9ad",
+      "audio": {
+        "lufsIntegrated": -16.7,
+        "lufsShortTermMax": -13.1,
+        "samplePeakDb": -1.3,
+        "truePeakDb": -1.3,
+        "clipping": {
+          "count": 0,
+          "firstAt": null
+        }
+      },
+      "check": {
+        "ok": true,
+        "errors": 0,
+        "layout_issues": 0,
+        "contrast_issues": 0
+      }
+    }
+  ],
+  "main_receipt_id": "f38d3babc8dc4040ac49febd22ebc984",
+  "revision": 3,
+  "actual_warehouse_receipts": [
+    "WH/IN/00012",
+    "WH/IN/00013"
+  ],
+  "actual_warehouse_returns": [
+    "WH/OUT/00011",
+    "WH/OUT/00012"
+  ],
+  "capture": {
+    "method": "777 actual CUA screenshots at approximately6\u20138fps with observed UI interaction, encoded30fps; edited with crop and finite camera moves",
+    "private_credential_entry": "omitted",
+    "physical_microphone_recording": false
+  },
+  "audio_provenance": {
+    "worker": "generated fixture speech sent through native Gemini Live WebSocket",
+    "gemini": "actual same-receipt responses; readback0\u201322.90s excerpt ends before final boilerplate",
+    "narrator": "Google gemini-3.8-flash-tts Achird, existing configured provider",
+    "clicks": "quiet authored cues at real observed actions, not recorded clicks",
+    "regional": "short film only; separate historical Telugu-English recording, explicitly experimental"
+  },
+  "timing": "Caption chunks approximate, not forced word alignment. Native speech is not time compressed. Narration and native proof do not overlap.",
+  "review": "All scene beats, \u00b10.1/0.2s seams, phone sheets and decoded final contact sheets inspected. Studio previews opened and played. Numerical audio analysis reports zero clipping. Parent performing final player/audio review.",
+  "limitations": [
+    "Edited capture is not continuous live physical microphone footage.",
+    "Quiet synthetic speech does not establish warehouse noise accuracy.",
+    "Google Cloud hosting and Gemini Enterprise remain pending.",
+    "Private Odoo18 synthetic warehouse uses a separate transaction from Firestore posting.",
+    "Full small app labels require landscape/fullscreen."
+  ]
+}

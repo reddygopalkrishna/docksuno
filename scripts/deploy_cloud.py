@@ -4,7 +4,6 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import secrets
 import shlex
 import shutil
 import subprocess
@@ -12,7 +11,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-APIS = ["run.googleapis.com", "cloudbuild.googleapis.com", "artifactregistry.googleapis.com", "firestore.googleapis.com", "secretmanager.googleapis.com", "aiplatform.googleapis.com", "discoveryengine.googleapis.com", "iam.googleapis.com", "cloudresourcemanager.googleapis.com"]
+APIS = ["run.googleapis.com", "cloudbuild.googleapis.com", "artifactregistry.googleapis.com", "firestore.googleapis.com", "secretmanager.googleapis.com", "aiplatform.googleapis.com", "discoveryengine.googleapis.com", "iam.googleapis.com", "cloudresourcemanager.googleapis.com", "storage.googleapis.com", "logging.googleapis.com", "monitoring.googleapis.com", "cloudtrace.googleapis.com", "telemetry.googleapis.com"]
 
 
 def parser():
@@ -22,7 +21,7 @@ def parser():
     p.add_argument("--database-location", default=None, help="Only used when creating the missing default database")
     p.add_argument("--service", default="docksuno")
     p.add_argument("--live-model", required=True, help="Exact Google Cloud Live model verified for this project/region")
-    p.add_argument("--public", action="store_true", help="Allow public HTTP access; APIs still require non-demo role credentials")
+    p.add_argument("--public", action="store_true", help="Allow public HTTP access; APIs still require named-user sign-in")
     p.add_argument("--apply", action="store_true", help="Perform the displayed Google Cloud changes")
     p.add_argument("--gcloud", default="gcloud")
     return p
@@ -40,7 +39,7 @@ def validate(args):
 
 def env_config(args):
     return {
-        "DOCKSUNO_MODE": "cloud", "GOOGLE_CLOUD_PROJECT": args.project,
+        "DOCKSUNO_MODE": "cloud", "DOCKSUNO_DEV_AUTH": "0", "GOOGLE_CLOUD_PROJECT": args.project,
         "GOOGLE_CLOUD_LOCATION": args.region, "GOOGLE_GENAI_USE_VERTEXAI": "true",
         "GEMINI_LIVE_PROVIDER": "vertex", "GEMINI_LIVE_MODEL": args.live_model,
         "DOCKSUNO_COLLECTION_PREFIX": "docksuno_", "DOCKSUNO_LIVE_MAX_SESSIONS": "2",
@@ -48,17 +47,15 @@ def env_config(args):
     }
 
 
-def deploy_command(args, versions):
+def deploy_command(args, versions=None):
     runtime = f"docksuno-runtime@{args.project}.iam.gserviceaccount.com"
     builder = f"docksuno-build@{args.project}.iam.gserviceaccount.com"
-    secret_bindings = ",".join(f"DOCKSUNO_{role.upper()}_TOKEN=docksuno-{role}-token:{versions[role]}" for role in ["operator", "supervisor"])
     return [args.gcloud, "run", "deploy", args.service, "--project", args.project,
             "--region", args.region, "--source", str(ROOT), "--service-account", runtime,
             "--build-service-account", f"projects/{args.project}/serviceAccounts/{builder}",
             "--port", "8080", "--cpu", "1", "--memory", "1Gi", "--min-instances", "0",
             "--max-instances", "1", "--concurrency", "16", "--timeout", "600",
             "--set-env-vars", ",".join(f"{k}={v}" for k,v in env_config(args).items()),
-            "--set-secrets", secret_bindings,
             "--allow-unauthenticated" if args.public else "--no-allow-unauthenticated", "--quiet"]
 
 
@@ -82,11 +79,11 @@ def preview(args):
     print("4. Create dedicated runtime, build and read-only supervisor identities if missing.")
     print("   Runtime: datastore.user + aiplatform.user + logging.logWriter.")
     print("   Supervisor: datastore.viewer + aiplatform.user + logging.logWriter.")
-    print("   Build: run.builder. Secret access is scoped to the two individual role secrets.")
-    print("5. Reuse existing enabled Secret Manager versions; generate random values only for missing secrets.")
+    print("   Build: run.builder. Named authentication uses server-side Firestore user hashes and opaque sessions.")
+    print("5. Require private named-user provisioning before sharing the URL; no role bearer secrets are deployed.")
     print("6. Deploy via repository Dockerfile, one max instance, 2 native voice sessions, 300 seconds/session.")
     print(shlex.join(deploy_command(args, {"operator": "VERSION", "supervisor": "VERSION"})))
-    print("No credential values are printed. Reviewer role credentials must be distributed separately.")
+    print("No credential values are printed. Named reviewer passwords must be provisioned and distributed privately.")
     print("Gemini Live access and Gemini Enterprise licensing are separate gates; deployment is not proof.")
 
 
@@ -120,29 +117,14 @@ def apply(args):
             gc.call("iam", "service-accounts", "create", name, "--display-name", name)
         for role in grants:
             gc.call("projects", "add-iam-policy-binding", args.project, "--member", f"serviceAccount:{email}", "--role", role, "--condition=None")
-    secrets_list = gc.call("secrets", "list") or []
-    secret_names = {s.get("name", "").rsplit("/",1)[-1] for s in secrets_list}
-    versions = {}
-    for role in ["operator", "supervisor"]:
-        name = f"docksuno-{role}-token"
-        if name not in secret_names:
-            gc.call("secrets", "create", name, "--replication-policy=automatic")
-        enabled = gc.call("secrets", "versions", "list", name, "--filter=state=ENABLED", "--sort-by=~createTime", "--limit=1") or []
-        if not enabled:
-            # stdin avoids command arguments, files, terminal history and stdout exposure.
-            added = gc.call("secrets", "versions", "add", name, "--data-file=-", input_data=secrets.token_urlsafe(32))
-            versions[role] = added["name"].rsplit("/",1)[-1]
-        else:
-            versions[role] = enabled[0]["name"].rsplit("/",1)[-1]
-        gc.call("secrets", "add-iam-policy-binding", name, "--member", f"serviceAccount:docksuno-runtime@{args.project}.iam.gserviceaccount.com", "--role", "roles/secretmanager.secretAccessor", "--condition=None")
     # Cloud Build output contains build logs and resource names, not secret payloads.
-    subprocess.run(deploy_command(args, versions), cwd=ROOT, check=True)
+    subprocess.run(deploy_command(args), cwd=ROOT, check=True)
     service = gc.call("run", "services", "describe", args.service, "--region", args.region)
     result = {"project": args.project, "project_number": project["projectNumber"], "region": args.region,
               "service": args.service, "url": service.get("status",{}).get("url"),
               "revision": service.get("status",{}).get("latestReadyRevisionName"),
               "public_http": args.public, "collection_prefix": "docksuno_", "live_model": args.live_model,
-              "secret_versions": versions, "native_voice_verified": False, "enterprise_verified": False}
+              "auth_mode": "named_sessions", "named_users_provisioned": False, "native_voice_verified": False, "enterprise_verified": False}
     target = ROOT / ".local/cloud/deployment.json"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(result, indent=2)+"\n")

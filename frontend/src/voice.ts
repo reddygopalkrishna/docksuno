@@ -1,5 +1,5 @@
 /** Voice transport helpers. Browser speech is a labeled development adapter. */
-import type { Receipt } from './api';
+import { SESSION_EXPIRED_EVENT, type Receipt } from './api';
 
 type SpeechResult = { isFinal: boolean; 0: { transcript: string } };
 type SpeechEvent = { resultIndex: number; results: ArrayLike<SpeechResult> };
@@ -125,7 +125,7 @@ export class NativeTranscriptBuffer {
 
 export type VoiceMetric = { name: string; value: number; scope: string; model?: string; provider?: string };
 type NativeOptions = {
-  receiptId: string; token: string; locale?: string; onReceipt: (receipt: Receipt) => void;
+  receiptId: string; csrfToken?: string; token?: string; locale?: string; onReceipt: (receipt: Receipt) => void;
   onTranscript: (text: string) => void; onStatus: (status: string) => void;
   onError: (message: string) => void; onInterrupted: () => void;
   onMetrics?: (metric: VoiceMetric) => void;
@@ -173,7 +173,7 @@ export class GeminiVoiceSession {
     wsURL.protocol = wsURL.protocol === 'https:' ? 'wss:' : 'ws:';
     this.socket = new WebSocket(wsURL);
     this.options.onStatus('Connecting to Gemini Live…');
-    this.socket.onopen = () => this.socket?.send(JSON.stringify({ type: 'auth', token: this.options.token, locale: this.options.locale || 'en-IN' }));
+    this.socket.onopen = () => this.socket?.send(JSON.stringify({ type: 'auth', ...(this.options.csrfToken?{csrf_token:this.options.csrfToken}:{token:this.options.token}), locale: this.options.locale || 'en-IN' }));
     this.socket.onerror = () => { this.options.onError('Native voice connection failed. Local transcript mode remains available.'); this.cleanupAudio(); };
     this.socket.onclose = () => { if (!this.stopped) this.options.onStatus('Gemini Live disconnected'); this.cleanupAudio(); };
     this.socket.onmessage = event => {
@@ -191,7 +191,7 @@ export class GeminiVoiceSession {
           }
         }
         this.options.onStatus(String(message.message));
-      } else if (message.type === 'error') this.options.onError(String(message.message));
+      } else if (message.type === 'error') { this.options.onError(String(message.message)); if(message.code==='auth_required'){this.stop();window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))} }
       else if (message.type === 'warning') {
         if (message.code === 'readback_busy' && this.requestedReadback !== null) {
           this.providerIdle = false;

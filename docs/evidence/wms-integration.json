@@ -1,0 +1,155 @@
+{
+  "verified_at": "2026-12-06T05:21:33.038404+00:00",
+  "kind": "real-self-hosted-odoo-community-synthetic-data",
+  "receipt_id": "3066414ee9e24100af4532760798cf12",
+  "source_key": "docksuno:3066414ee9e24100af4532760798cf12:3",
+  "internal_receipt_number": "RCV-3066414EE9",
+  "review_mode": "simulated_explicit_operator_and_supervisor_service_actions",
+  "provider_calls": 0,
+  "wms_stock_before": {
+    "BIS-040:DockSuno Quarantine": 0.0,
+    "BIS-040:Stock": 0.0,
+    "TEA-100:DockSuno Quarantine": 0.0,
+    "TEA-100:Stock": 0.0
+  },
+  "cross_system_atomic": false,
+  "offline_failure_visible": {
+    "state": "retry_required",
+    "attempts": 1,
+    "error_type": "ConnectionRefusedError"
+  },
+  "recovered_sync": {
+    "attempts": 2,
+    "message": null,
+    "result": {
+      "payload_hash": "d71d54544912ead6a28b3d4b6fa0800c4e59543320b61962c6e26843999be58a",
+      "state": "posted",
+      "reversal_names": [],
+      "picking_names": [
+        "WH/IN/00003",
+        "WH/IN/00004"
+      ],
+      "picking_ids": [
+        5,
+        6
+      ],
+      "source_key": "docksuno:3066414ee9e24100af4532760798cf12:3",
+      "reversal_ids": []
+    },
+    "receipt_id": "3066414ee9e24100af4532760798cf12",
+    "source_key": "docksuno:3066414ee9e24100af4532760798cf12:3",
+    "updated_at": "2026-12-06T05:21:39.560611+00:00",
+    "state": "synced",
+    "operation": "post",
+    "revision": 3,
+    "error_type": null
+  },
+  "wms_stock_delta_after_post": {
+    "BIS-040:DockSuno Quarantine": 0.0,
+    "BIS-040:Stock": 40.0,
+    "TEA-100:DockSuno Quarantine": 2.0,
+    "TEA-100:Stock": 96.0
+  },
+  "concurrent_duplicate_retries": 4,
+  "duplicate_stock_unchanged": true,
+  "lost_acknowledgement_retry_safe": true,
+  "payload_mismatch_rejected": true,
+  "actual_moves": [
+    {
+      "id": 7,
+      "name": "Assam Tea \u2014 one carton",
+      "state": "done",
+      "quantity": 96.0,
+      "location_id": [
+        4,
+        "Partners/Vendors"
+      ],
+      "location_dest_id": [
+        8,
+        "WH/Stock"
+      ],
+      "product_id": [
+        1,
+        "[TEA-100] Assam Tea \u2014 one carton"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Butter Biscuits \u2014 one carton",
+      "state": "done",
+      "quantity": 40.0,
+      "location_id": [
+        4,
+        "Partners/Vendors"
+      ],
+      "location_dest_id": [
+        8,
+        "WH/Stock"
+      ],
+      "product_id": [
+        2,
+        "[BIS-040] Butter Biscuits \u2014 one carton"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Assam Tea \u2014 one carton",
+      "state": "done",
+      "quantity": 2.0,
+      "location_id": [
+        4,
+        "Partners/Vendors"
+      ],
+      "location_dest_id": [
+        17,
+        "WH/DockSuno Quarantine"
+      ],
+      "product_id": [
+        1,
+        "[TEA-100] Assam Tea \u2014 one carton"
+      ]
+    }
+  ],
+  "odoo_partial_failure_rolled_back": true,
+  "reversal_sync": {
+    "attempts": 2,
+    "message": null,
+    "result": {
+      "payload_hash": "d71d54544912ead6a28b3d4b6fa0800c4e59543320b61962c6e26843999be58a",
+      "state": "reversed",
+      "reversal_names": [
+        "WH/OUT/00003",
+        "WH/OUT/00004"
+      ],
+      "picking_names": [
+        "WH/IN/00003",
+        "WH/IN/00004"
+      ],
+      "picking_ids": [
+        5,
+        6
+      ],
+      "source_key": "docksuno:3066414ee9e24100af4532760798cf12:3",
+      "reversal_ids": [
+        7,
+        8
+      ]
+    },
+    "receipt_id": "3066414ee9e24100af4532760798cf12",
+    "source_key": "docksuno:3066414ee9e24100af4532760798cf12:3",
+    "updated_at": "2026-12-06T05:21:41.964616+00:00",
+    "state": "synced",
+    "operation": "reverse",
+    "revision": 3,
+    "error_type": null
+  },
+  "wms_stock_after_reversal": {
+    "BIS-040:DockSuno Quarantine": 0.0,
+    "BIS-040:Stock": 0.0,
+    "TEA-100:DockSuno Quarantine": 0.0,
+    "TEA-100:Stock": 0.0
+  },
+  "internal_stock_net_zero": true,
+  "wms_stock_net_zero": true,
+  "verified": true
+}

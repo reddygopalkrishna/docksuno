@@ -1,0 +1,118 @@
+WEBVTT
+
+00:00:00.200 --> 00:00:05.007
+Narrator: A warehouse delivery is not just a number on a purchase order. The
+
+00:00:05.007 --> 00:00:09.814
+Narrator: team must record what actually arrived, what is damaged, and what is missing.
+
+00:00:09.814 --> 00:00:14.621
+Narrator: Those decisions affect saleable stock, quarantine, and supplier follow-up. A correction must reach
+
+00:00:14.621 --> 00:00:16.840
+Narrator: the receipt before anyone posts inventory.
+
+00:00:18.200 --> 00:00:22.801
+Narrator: DockSuno is a working voice receiving prototype for warehouse operators and their supervisors.
+
+00:00:22.801 --> 00:00:27.403
+Narrator: The operator can count at the receiving dock on a phone or tablet.
+
+00:00:27.403 --> 00:00:32.004
+Narrator: The supervisor can review the same receipt from another device. Both sign in
+
+00:00:32.004 --> 00:00:35.190
+Narrator: with named accounts; their permissions come from the server.
+
+00:00:36.200 --> 00:00:41.154
+Narrator: We open purchase order 4821, with Assam Tea and Butter Biscuits. This is
+
+00:00:41.154 --> 00:00:46.108
+Narrator: a persistent synthetic warehouse sandbox. The following worker utterances are recorded test inputs
+
+00:00:46.108 --> 00:00:51.062
+Narrator: sent to the real Gemini Live service. The assistant audio is the actual
+
+00:00:51.062 --> 00:00:53.730
+Narrator: response, not a narrator impersonating the product.
+
+00:00:55.100 --> 00:01:01.688
+Worker: For Assam Tea, received 98 cartons, 5 damaged. For Butter Biscuits, received 40
+
+00:01:01.688 --> 00:01:03.208
+Worker: cartons, 0 damaged.
+
+00:01:03.300 --> 00:01:07.728
+Gemini: I have saved 98 cartons received and 5 damaged for Assam Tea, and
+
+00:01:07.728 --> 00:01:12.156
+Gemini: 40 cartons received with 0 damaged for Butter Biscuits. Please review these counts
+
+00:01:12.156 --> 00:01:14.540
+Gemini: and tap to confirm in the UI.
+
+00:01:14.700 --> 00:01:19.820
+Narrator: The first tea count is 98 received, including five damaged. Now the clerk
+
+00:01:19.820 --> 00:01:24.940
+Narrator: corrects the damage count to two. The draft changes revision. Any earlier confirmation
+
+00:01:24.940 --> 00:01:30.059
+Narrator: or approval would become invalid. The system calculates 96 saleable cartons, two quarantined,
+
+00:01:30.059 --> 00:01:33.210
+Narrator: and two missing. The biscuit line remains unchanged.
+
+00:01:34.550 --> 00:01:40.599
+Worker: Correction for Assam Tea, received 98 cartons, 2 damaged, not 5. Butter Biscuits
+
+00:01:40.599 --> 00:01:42.925
+Worker: remains 40 received, 0 damaged.
+
+00:01:42.950 --> 00:01:47.067
+Gemini: I have updated the count for Assam Tea to 98 received and 2
+
+00:01:47.067 --> 00:01:50.550
+Gemini: damaged, and confirmed Butter Biscuits at 40 received and 0 damaged.
+
+00:01:50.800 --> 00:01:56.594
+Narrator: Next, Gemini reads the canonical receipt aloud. It must include the exact quantities
+
+00:01:56.594 --> 00:02:02.388
+Narrator: for this revision. DockSuno requires completed readback before confirmation. Speaking the word yes
+
+00:02:02.388 --> 00:02:07.290
+Narrator: cannot approve stock. The operator must explicitly confirm the reviewed revision.
+
+00:02:08.600 --> 00:02:16.434
+Gemini: PO 4821, delivery WMS-SYNTH-VOICE-d4e52a3182a3, revision 3. Assam Tea: 98 received, 2 damaged; 96
+
+00:02:16.434 --> 00:02:24.268
+Gemini: saleable, 2 quarantined and 2 missing. Butter Biscuits: 40 received, 0 damaged; 40
+
+00:02:24.268 --> 00:02:31.500
+Gemini: saleable, 0 quarantined and 0 missing. Check these counts, then tap Confirm.
+
+00:02:31.700 --> 00:02:36.906
+Narrator: The result is 96 saleable, two quarantined, and two missing. The operator confirms
+
+00:02:36.906 --> 00:02:40.910
+Narrator: this revision. A separately signed-in supervisor reviews and approves it.
+
+00:02:51.700 --> 00:02:56.529
+Narrator: Only then can the receipt post. Repeating the request creates no duplicate stock.
+
+00:02:56.529 --> 00:03:01.359
+Narrator: The same receipt also syncs to our Odoo test warehouse, with an audited
+
+00:03:01.359 --> 00:03:01.730
+Narrator: reversal.
+
+00:03:16.600 --> 00:03:23.394
+Narrator: Gemini Live and Google ADK power the voice flow. People retain control of
+
+00:03:23.394 --> 00:03:30.187
+Narrator: inventory. English is demonstrated here; regional languages remain experimental. DockSuno: speak, correct, review,
+
+00:03:30.187 --> 00:03:30.710
+Narrator: receive.

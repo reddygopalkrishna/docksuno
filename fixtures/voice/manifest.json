@@ -1,0 +1,45 @@
+{
+  "kind": "synthetic_english_audio_fixtures",
+  "provenance": "Existing OS-generated English speech fixtures, copied byte-for-byte from the retained explicit-item-name Live test cohort. These are prerecorded synthetic inputs, not a warehouse worker microphone recording.",
+  "scenario": "PO4821, two lines; received total includes damaged cartons.",
+  "used_in_cookie_auth_proof_receipt": "f38d3babc8dc4040ac49febd22ebc984",
+  "noise_conditions": "Quiet synthetic audio; no measured physical microphone or warehouse noise performance.",
+  "files": [
+    {
+      "file": "english-initial.wav",
+      "sha256": "a2c3051082a677bf81ba0b3c349c85ba559dff4f4e089b1a8a2f47270f9c3df6",
+      "channels": 1,
+      "sample_rate": 16000,
+      "sample_width_bytes": 2,
+      "duration_seconds": 8.1080625,
+      "expected_counts": {
+        "tea": {
+          "received": 98,
+          "damaged": 5
+        },
+        "biscuits": {
+          "received": 40,
+          "damaged": 0
+        }
+      }
+    },
+    {
+      "file": "english-correction.wav",
+      "sha256": "8ec40f2fd1ab5f19be904cabdd76788452c1270ed74190ab4cffa249301c57f5",
+      "channels": 1,
+      "sample_rate": 16000,
+      "sample_width_bytes": 2,
+      "duration_seconds": 8.3746875,
+      "expected_counts": {
+        "tea": {
+          "received": 98,
+          "damaged": 2
+        },
+        "biscuits": {
+          "received": 40,
+          "damaged": 0
+        }
+      }
+    }
+  ]
+}

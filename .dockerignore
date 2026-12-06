@@ -10,3 +10,10 @@ docs/submission/.build
 .env
 .env.*
 test-results
+
+# Runtime image copies backend/ and frontend/ only.
+submission
+docs
+
+# Reproducible offline speech fixtures are source evidence, not app runtime.
+fixtures/

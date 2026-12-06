@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GeminiVoiceSession, NativeTranscriptBuffer, speakReadback, startBrowserRecognition } from './voice';
+import { SESSION_EXPIRED_EVENT } from './api';
 
 const callbacks = () => ({ receiptId: 'r1', token: 'operator-demo', onReceipt: vi.fn(), onTranscript: vi.fn(), onStatus: vi.fn(), onError: vi.fn(), onInterrupted: vi.fn(), onMetrics: vi.fn() });
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
@@ -33,6 +34,21 @@ describe('browser voice cancellation', () => {
 });
 
 describe('native voice resource lifecycle', () => {
+  it('authenticates a cookie session with CSRF and stops capture when the session is rejected',async()=>{
+    const stopTrack=vi.fn();
+    Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async()=>({getTracks:()=>[{stop:stopTrack}]})}});
+    class Audio {state='running';resume=vi.fn().mockResolvedValue(undefined);close=vi.fn().mockResolvedValue(undefined)}
+    let socket:any;
+    class Socket {static OPEN=1;readyState=1;onopen:any;onerror:any;onclose:any;onmessage:any;send=vi.fn();close=vi.fn();constructor(){socket=this}}
+    vi.stubGlobal('AudioContext',Audio);vi.stubGlobal('WebSocket',Socket);
+    const expired=vi.fn();window.addEventListener(SESSION_EXPIRED_EVENT,expired);
+    const voice=new GeminiVoiceSession({...callbacks(),csrfToken:'csrf-session',locale:'en-IN'});
+    await voice.start();socket.onopen();
+    expect(JSON.parse(socket.send.mock.calls[0][0])).toEqual({type:'auth',csrf_token:'csrf-session',locale:'en-IN'});
+    socket.onmessage({data:JSON.stringify({type:'error',code:'auth_required',message:'Sign in again'})});
+    expect(expired).toHaveBeenCalledOnce();expect(stopTrack).toHaveBeenCalledOnce();expect(socket.close).toHaveBeenCalledOnce();
+    window.removeEventListener(SESSION_EXPIRED_EVENT,expired);
+  });
   it('releases a microphone granted after the user already stopped', async () => {
     let resolveMedia!: (stream: any) => void;
     const stop = vi.fn();

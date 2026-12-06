@@ -60,7 +60,7 @@ class RequestBounds:
 
 class PublicSandboxBounds:
     """Single-process review guard; shared demo roles are not production identities."""
-    def __init__(self, app, *, max_sessions=20, max_active=2, max_seconds=180, clock=time.monotonic):
+    def __init__(self, app, *, max_sessions=20, max_active=2, max_seconds=180, authenticated_only=False, clock=time.monotonic):
         self.app = app
         self.max_sessions = max_sessions
         self.max_active = max_active
@@ -68,6 +68,7 @@ class PublicSandboxBounds:
         self.clock = clock
         self.started = 0
         self.active = 0
+        self.authenticated_only = authenticated_only
 
     async def __call__(self, scope, receive, send):
         import asyncio
@@ -92,6 +93,18 @@ class PublicSandboxBounds:
             return await JSONResponse({'detail': 'Cross-origin mutations are disabled for this review sandbox'}, status_code=403)(scope, receive, send)
         if kind != 'websocket':
             return await self.app(scope, receive, send)
+        if self.authenticated_only:
+            from fastapi import HTTPException
+            from starlette.requests import HTTPConnection
+            from .auth import AuthStore, COOKIE_NAME
+            from .dependencies import get_service
+            try:
+                token = HTTPConnection(scope).cookies.get(COOKIE_NAME)
+                _, user, _ = await asyncio.to_thread(AuthStore(get_service()).session, token)
+                if user['role'] != 'operator':
+                    raise HTTPException(403, 'Operator session required')
+            except HTTPException:
+                return await send({'type': 'websocket.close', 'code': 1008, 'reason': 'Named operator session required'})
         if self.active >= self.max_active or self.started >= self.max_sessions:
             return await send({'type': 'websocket.close', 'code': 1013, 'reason': 'Temporary review voice budget exhausted or busy'})
         self.active += 1

@@ -1,0 +1,241 @@
+{
+  "scope": "separate four-file feasibility probe, not a Live integration or field accuracy evaluation",
+  "protocol": {
+    "declared_at": "2026-12-06T05:39:09.184756+00:00",
+    "model": "gemini-3.8-flash",
+    "api": "Developer API GenerateContent",
+    "max_calls": 4,
+    "attempts_per_file": 1,
+    "sdk_retry_attempts": 1,
+    "unchanged_audio": true,
+    "production_changes": false,
+    "prompt": "Listen to the attached warehouse worker audio exactly as recorded. Produce a faithful raw transcription in the spoken language(s), preserving negations and corrections. Then extract only explicitly spoken received and damaged counts for the known items Assam Tea and Butter Biscuits. Match an item only when its spoken name or unambiguous translation is heard; otherwise use unknown. Do not infer, calculate, repair, normalize a mistaken number to a likely value, or invent any quantity from context. If a field or item is unclear or not spoken, output null for that count and explain uncertainty. If an explicit correction is spoken, report the corrected value only if the replacement is unambiguous, and retain the original correction wording in raw_transcription and evidence_text. There is no previous receipt state available. Never execute a business action or approve anything. Return the requested JSON only.",
+    "response_schema": {
+      "type": "object",
+      "properties": {
+        "raw_transcription": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "uncertain": {
+          "type": "boolean"
+        },
+        "uncertainty_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "item": {
+                "type": "string",
+                "enum": [
+                  "Assam Tea",
+                  "Butter Biscuits",
+                  "unknown"
+                ]
+              },
+              "received": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "damaged": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "explicit_correction": {
+                "type": "boolean"
+              },
+              "evidence_text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "item",
+              "received",
+              "damaged",
+              "explicit_correction",
+              "evidence_text"
+            ]
+          }
+        }
+      },
+      "required": [
+        "raw_transcription",
+        "language",
+        "uncertain",
+        "uncertainty_reason",
+        "observations"
+      ]
+    },
+    "temperature": 0,
+    "thinking_level": "LOW",
+    "cases": [
+      {
+        "case": "hindi-initial",
+        "filename": "hi-IN-initial.wav",
+        "sha256": "8416674ff0f49426ca79a51059dd4e939a61ce6d4392d8bf119f1af7d276cde0",
+        "sample_rate": 16000,
+        "channels": 1,
+        "sample_width": 2,
+        "seconds": 8.4510625
+      },
+      {
+        "case": "hindi-correction",
+        "filename": "hi-IN-correction.wav",
+        "sha256": "39c39aa729d95b48d995c2f8baabc8d58d3302df7de49cea158300a275a42368",
+        "sample_rate": 16000,
+        "channels": 1,
+        "sample_width": 2,
+        "seconds": 8.276875
+      },
+      {
+        "case": "telugu-initial",
+        "filename": "telugu-mixed-initial.wav",
+        "sha256": "24f70ffadfed5c6dfc5286465454cf04121049177deed6cad4a099fe122c79b9",
+        "sample_rate": 16000,
+        "channels": 1,
+        "sample_width": 2,
+        "seconds": 9.690125
+      },
+      {
+        "case": "telugu-correction",
+        "filename": "telugu-mixed-correction.wav",
+        "sha256": "e0c7b30a3b16f24af9d320bb66cc2774c13ae2c21d9f2391c4eceba35c3109f4",
+        "sample_rate": 16000,
+        "channels": 1,
+        "sample_width": 2,
+        "seconds": 10.0986875
+      }
+    ],
+    "evaluation": "Compare completed outputs to retained fixture provenance only after all calls. Preserve all failures; do not revise prompt, audio or response. This does not change native Live results or prove field accuracy."
+  },
+  "results": [
+    {
+      "case": "hindi-initial",
+      "filename": "hi-IN-initial.wav",
+      "sha256": "8416674ff0f49426ca79a51059dd4e939a61ce6d4392d8bf119f1af7d276cde0",
+      "sample_rate": 16000,
+      "channels": 1,
+      "sample_width": 2,
+      "seconds": 8.4510625,
+      "requested_model": "gemini-3.8-flash",
+      "attempt": 1,
+      "started_at": "2026-12-06T05:39:09.208226+00:00",
+      "latency_ms": 5267.7,
+      "returned_model_version": "gemini-3.8-flash",
+      "response_text": "{\n  \"raw_transcription\": \"असम चाय 98 कार्टन मिले, 5 खराब। बटर बिस्कुट 40 कार्टन मिले, 0 खराब। ये गिनती सेव करो।\",\n  \"language\": \"Hindi\",\n  \"uncertain\": false,\n  \"uncertainty_reason\": null,\n  \"observations\": [\n    {\n      \"item\": \"Assam Tea\",\n      \"received\": 98,\n      \"damaged\": 5,\n      \"explicit_correction\": false,\n      \"evidence_text\": \"असम चाय 98 कार्टन मिले, 5 खराब\"\n    },\n    {\n      \"item\": \"Butter Biscuits\",\n      \"received\": 40,\n      \"damaged\": 0,\n      \"explicit_correction\": false,\n      \"evidence_text\": \"बटर बिस्कुट 40 कार्टन मिले, 0 खराब\"\n    }\n  ]\n}",
+      "output": {
+        "raw_transcription": "असम चाय 98 कार्टन मिले, 5 खराब। बटर बिस्कुट 40 कार्टन मिले, 0 खराब। ये गिनती सेव करो।",
+        "language": "Hindi",
+        "uncertain": false,
+        "uncertainty_reason": null,
+        "observations": [
+          {
+            "item": "Assam Tea",
+            "received": 98,
+            "damaged": 5,
+            "explicit_correction": false,
+            "evidence_text": "असम चाय 98 कार्टन मिले, 5 खराब"
+          },
+          {
+            "item": "Butter Biscuits",
+            "received": 40,
+            "damaged": 0,
+            "explicit_correction": false,
+            "evidence_text": "बटर बिस्कुट 40 कार्टन मिले, 0 खराब"
+          }
+        ]
+      },
+      "usage_metadata": {
+        "candidates_token_count": 213,
+        "prompt_token_count": 381,
+        "prompt_tokens_details": [
+          {
+            "modality": "TEXT",
+            "token_count": 169
+          },
+          {
+            "modality": "AUDIO",
+            "token_count": 212
+          }
+        ],
+        "thoughts_token_count": 194,
+        "total_token_count": 788
+      },
+      "finish_reasons": [
+        "FinishReason.STOP"
+      ],
+      "completed": true
+    },
+    {
+      "case": "hindi-correction",
+      "filename": "hi-IN-correction.wav",
+      "sha256": "39c39aa729d95b48d995c2f8baabc8d58d3302df7de49cea158300a275a42368",
+      "sample_rate": 16000,
+      "channels": 1,
+      "sample_width": 2,
+      "seconds": 8.276875,
+      "requested_model": "gemini-3.8-flash",
+      "attempt": 1,
+      "started_at": "2026-12-06T05:39:14.476553+00:00",
+      "latency_ms": 8001.8,
+      "completed": false,
+      "error_type": "TypeError",
+      "error_code": null
+    },
+    {
+      "case": "telugu-initial",
+      "filename": "telugu-mixed-initial.wav",
+      "sha256": "24f70ffadfed5c6dfc5286465454cf04121049177deed6cad4a099fe122c79b9",
+      "sample_rate": 16000,
+      "channels": 1,
+      "sample_width": 2,
+      "seconds": 9.690125,
+      "requested_model": "gemini-3.8-flash",
+      "attempt": 1,
+      "started_at": "2026-12-06T05:39:22.478822+00:00",
+      "latency_ms": 4471.3,
+      "completed": false,
+      "error_type": "TypeError",
+      "error_code": null
+    },
+    {
+      "case": "telugu-correction",
+      "filename": "telugu-mixed-correction.wav",
+      "sha256": "e0c7b30a3b16f24af9d320bb66cc2774c13ae2c21d9f2391c4eceba35c3109f4",
+      "sample_rate": 16000,
+      "channels": 1,
+      "sample_width": 2,
+      "seconds": 10.0986875,
+      "requested_model": "gemini-3.8-flash",
+      "attempt": 1,
+      "started_at": "2026-12-06T05:39:26.950710+00:00",
+      "latency_ms": 4899.3,
+      "completed": false,
+      "error_type": "TypeError",
+      "error_code": null
+    }
+  ],
+  "retained_usable_results": 1,
+  "attempts": 4,
+  "sdk_retries": 0,
+  "logging_limitation": "Three attempts caught TypeError. Original harness parsed JSON before retaining the response envelope, usage and traceback; error source and failed-case numeric outputs cannot be determined. These are unknown outcomes, not proven model transcription failures.",
+  "comparison_after_calls": {
+    "hindi-initial": "matches fixture provenance: tea98 received/5 damaged, biscuits40/0",
+    "hindi-correction": "unknown, expected fixture tea98/2 and biscuits40/0; no usable retained result",
+    "telugu-initial": "unknown, original workflow fixture target tea98/5 and biscuits40/0; no usable retained result",
+    "telugu-correction": "unknown, original workflow correction target tea98/2 and biscuits40/0; no usable retained result"
+  },
+  "conclusion": "No evidence yet that an independent Google audio verifier catches the observed native correction discrepancies. Native matrix results remain unchanged."
+}

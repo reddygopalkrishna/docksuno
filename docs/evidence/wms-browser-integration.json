@@ -1,0 +1,83 @@
+{
+  "verified_ui_flow": true,
+  "tested_at": "2026-12-06T11:06:30+05:30",
+  "url": "https://gale-stewart-pole-creature.trycloudflare.com",
+  "delivery_id": "WMS-SYNTH-BROWSER-1206-1107",
+  "receipt_number": "RCV-716AACD3AE",
+  "source_revision": 4,
+  "transport": "Actual Chrome CUA UI -> packaged FastAPI -> private Odoo 18 XML-RPC",
+  "provider_calls": 0,
+  "input_mode": "Explicit sample/typed counts and visual readback review; no native voice used in this test",
+  "actions": [
+    "Create synthetic delivery",
+    "Enter tea98/5 and biscuits40/0",
+    "Correct tea damage to2",
+    "Review saved revision visually",
+    "Tap operator confirmation",
+    "Approve exact revision in supervisor UI",
+    "Post internal receipt",
+    "Sync to Odoo",
+    "Retry same sync",
+    "Reverse internal receipt as supervisor",
+    "Verify operator warehouse return disabled",
+    "Sync Odoo return as supervisor",
+    "Inspect internal inventory restored"
+  ],
+  "warehouse_receipts": [
+    "WH/IN/00008",
+    "WH/IN/00009"
+  ],
+  "retry_same_transfer_references": true,
+  "post_sync_attempts": 2,
+  "warehouse_returns": [
+    "WH/OUT/00007",
+    "WH/OUT/00008"
+  ],
+  "operator_return_button_enabled": false,
+  "internal_final_balances": {
+    "TEA-100": {
+      "saleable": 0,
+      "quarantined": 0
+    },
+    "BIS-040": {
+      "saleable": 0,
+      "quarantined": 0
+    },
+    "RICE-020": {
+      "saleable": 0,
+      "quarantined": 0
+    }
+  },
+  "external_stock_baseline_check": {
+    "verified": true,
+    "method": "Independent real Odoo quantity/reservation reconciliation",
+    "evidence": "wms-browser-reconciliation.json",
+    "result": "All internal Odoo tea/biscuit/quarantine quantities and reservations zero; bridge and source receipt reversed"
+  },
+  "mobile": {
+    "viewport_width": 390,
+    "document_scroll_width": 390,
+    "sync_button_width": 318,
+    "sync_button_height": 48,
+    "viewport_override_reset": true
+  },
+  "screenshots_local": ".local/wms/browser-review/{mobile-synced,mobile-return,desktop-return,inventory-restored}.png",
+  "limitations": [
+    "Synthetic isolated Odoo warehouse, not customer WMS",
+    "Visual review test, not native voice evidence",
+    "Default-disabled browser check awaits normal development server refresh",
+    "No cross-system atomicity; external reconciliation remains separate"
+  ],
+  "ui_followups": {
+    "resolved": true,
+    "verified_in_public_browser": true,
+    "default_delivery_prefix": "WMS-SYNTH-",
+    "manual_reference_preserved_in_regression_test": true,
+    "completed_return_copy": "The warehouse return is complete. Only a supervisor can retry its synchronization.",
+    "screenshots_local": [
+      ".local/wms/browser-review/enabled-delivery-default.png",
+      ".local/wms/browser-review/completed-return-guidance.png"
+    ]
+  },
+  "receipt_id": "716aacd3aedf4d60ba15a4f006255d81"
+}
