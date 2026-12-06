@@ -1,0 +1,41 @@
+{
+  "date_utc": "2026-12-06T06:43:41.029427+00:00",
+  "source_commit": "7b846440302b12e1975f9ed953b5f31a157745f5",
+  "pages_build": "built",
+  "page": "https://reddygopalkrishna.github.io/docksuno/?v=7b84644",
+  "public_checks": {
+    "product_demo": {
+      "http_status": 200,
+      "bytes": 9116314,
+      "browser_duration_seconds": 119.018,
+      "browser_ready_state": 4
+    },
+    "full_walkthrough": {
+      "http_status": 200,
+      "bytes": 17527238,
+      "browser_duration_seconds": 211.008,
+      "browser_playback_observed": true
+    },
+    "caption_files": {
+      "count": 2,
+      "http_statuses": [
+        200,
+        200
+      ],
+      "content_type": "text/vtt"
+    },
+    "deck": {
+      "http_status": 200,
+      "bytes": 4206184,
+      "below_5000000_bytes": true
+    }
+  },
+  "source_tests": {
+    "backend": 208,
+    "frontend": 46,
+    "total": 254
+  },
+  "submission_status": "HOLD_DO_NOT_SUBMIT",
+  "cloud_deployment": "pending",
+  "gemini_enterprise_registration": "pending"
+}

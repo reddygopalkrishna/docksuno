@@ -1,6 +1,6 @@
 {
   "date": "2026-12-06",
-  "status": "LOCAL_REVIEW_READY_NOT_SUBMITTED",
+  "status": "PUBLISHED_REVIEW_READY_NOT_SUBMITTED",
   "artifacts": [
     {
       "file": "docs/submission/output/DockSuno_Product_Demo.mp4",
@@ -98,7 +98,7 @@
     "regional": "short film only; separate historical Telugu-English recording, explicitly experimental"
   },
   "timing": "Caption chunks approximate, not forced word alignment. Native speech is not time compressed. Narration and native proof do not overlap.",
-  "review": "All scene beats, \u00b10.1/0.2s seams, phone sheets and decoded final contact sheets inspected. Studio previews opened and played. Numerical audio analysis reports zero clipping. Parent performing final player/audio review.",
+  "review": "All scene beats, seams, phone sheets and decoded contact sheets inspected. Previews opened and played. Parent verified public player durations and walkthrough playback. Audio was measured, not independently heard; numerical analysis found zero clipping.",
   "limitations": [
     "Edited capture is not continuous live physical microphone footage.",
     "Quiet synthetic speech does not establish warehouse noise accuracy.",

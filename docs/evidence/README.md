@@ -20,5 +20,7 @@ See [voice reliability](../VOICE_RELIABILITY.md), [verification](../VERIFICATION
 - `public-named-auth-release.json` records actual HTTPS cookie/CSRF/Origin/role checks and one unchanged English native WAV flow through the public URL, including Odoo duplicate-safe sync and reversal. Automated API review actions are labeled separately from browser taps.
 - `wms-integration.json`, `wms-http-integration.json` and the browser WMS reports cover actual self-hosted Odoo stock transfers, failures, retry and reversal with synthetic products. They do not claim customer integration or cross-system atomicity.
 - `economics-resources.json` contains measured resource units and transparent estimates, not an invoice or proven warehouse ROI. The independent audio-verifier probe/diagnostic reports are feasibility experiments and do not replace failed Live tests.
+- `product-film-review.json` records the two product films, source provenance, file hashes, visual checks and measured audio levels.
+- `release-publication.json` records the published source revision, public media checks and the continuing hold on Hack2skill submission.
 
 Private session cookies, CSRF tokens, passwords, billing/support details and raw provider account responses are excluded.
