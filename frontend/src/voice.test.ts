@@ -53,8 +53,10 @@ describe('native voice resource lifecycle', () => {
     let socket: any;
     class Socket { static OPEN = 1; readyState = 1; onopen: any; onerror: any; onclose: any; onmessage: any; send = vi.fn(); close = vi.fn(); constructor() { socket = this; } }
     vi.stubGlobal('AudioContext', Audio); vi.stubGlobal('WebSocket', Socket);
-    const opts = callbacks(), voice = new GeminiVoiceSession(opts);
+    const opts = callbacks(), voice = new GeminiVoiceSession({ ...opts, locale: 'kn-IN' });
     await voice.start();
+    socket.onopen();
+    expect(JSON.parse(socket.send.mock.calls[0][0])).toEqual({ type: 'auth', token: 'operator-demo', locale: 'kn-IN' });
     socket.onmessage({ data: JSON.stringify({ type: 'metrics', name: 'connection_to_first_audio_ms', value: 321.2, scope: 'session_greeting' }) });
     socket.onmessage({ data: JSON.stringify({ type: 'receipt', receipt: { id: 'r1', revision: 3 } }) });
     socket.onmessage({ data: JSON.stringify({ type: 'receipt', receipt: { id: 'r1', revision: 2 } }) });

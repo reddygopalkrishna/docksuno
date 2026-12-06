@@ -7,7 +7,14 @@ export interface Receipt {id:string;po_id:string;delivery_id:string;revision:num
 export interface Inventory {sku:string;name:string;saleable:number;quarantined:number}
 export interface Discrepancy {id?:string;case_id?:string;receipt_id?:string;po_id?:string;status?:string;lines?:ReceiptLine[];created_at?:string}
 export interface Health {status:string;database:string;voice_mode:string;demo_auth:boolean}
-export interface VoiceStatus {configured:boolean;provider:string;model:string;mode:string}
+export interface VoiceLocale {code:string;name:string;verification:'synthetic-tested'|'experimental';repeat_received:boolean;readback_language:string}
+export const VOICE_LANGUAGES: VoiceLocale[] = [
+  {code:'en-IN',name:'English (India)',verification:'synthetic-tested',repeat_received:false,readback_language:'en-IN'},
+  {code:'hi-IN',name:'हिन्दी / Hinglish',verification:'experimental',repeat_received:true,readback_language:'en-IN'},
+  {code:'te-IN',name:'తెలుగు / Telugu',verification:'experimental',repeat_received:true,readback_language:'en-IN'},
+  {code:'kn-IN',name:'ಕನ್ನಡ / Kannada',verification:'experimental',repeat_received:true,readback_language:'en-IN'},
+];
+export interface VoiceStatus {configured:boolean;provider:string;model:string;mode:string;locales?:VoiceLocale[];readback_language?:string}
 export interface TranscriptResult {receipt:Receipt;interpretation:{message:string;changed_lines:unknown[]};latency_ms:number}
 export class ApiError extends Error {constructor(message:string,public status:number){super(message)}}
 export async function request<T>(path:string,token:string,method='GET',body?:unknown):Promise<T>{

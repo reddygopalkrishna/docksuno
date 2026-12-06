@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "input_type": "generated synthetic speech",
+  "physical_microphone_or_noise_accuracy_verified": false,
+  "reports": [
+    {
+      "file": "browser-demo.json",
+      "verified": true,
+      "stage": "complete",
+      "source_report_sha256": "0c70a115a4b0d61c603d0bf7f1c22c608e19033aab9f3122671967df81583fe3"
+    },
+    {
+      "file": "english-locale.json",
+      "verified": true,
+      "stage": "complete",
+      "source_report_sha256": "7f5f2e65c1ce1e3ad2e8773dd1cc53c3c7b9504b7fcbce55ce503d7b8bc8922b"
+    },
+    {
+      "file": "hindi-original.json",
+      "verified": false,
+      "stage": "waiting_for_clarified_counts",
+      "source_report_sha256": "7449ac4f1a30743f8678f475e0dbe07a90976e3236219b8b224641b4ac962c21"
+    },
+    {
+      "file": "kannada-locale.json",
+      "verified": true,
+      "stage": "complete",
+      "source_report_sha256": "921b7271cc17cad29fa6639e1a7b17b0fee5fd5bdb021940bc7ceb9c5b937cab"
+    },
+    {
+      "file": "telugu-original.json",
+      "verified": false,
+      "stage": "waiting_for_corrected_counts",
+      "source_report_sha256": "5256047746587a5f7c870632c0da1a9f7abd66e498ea616856f4b592394007b3"
+    },
+    {
+      "file": "hindi-command-fix-retest.json",
+      "verified": true,
+      "stage": "complete",
+      "source_report_sha256": "78b01c7ca506d8c271214f14ef5c50ed37d4e6f8d23503b6c77901c4f99c1cdc"
+    },
+    {
+      "file": "telugu-short-correction-recovery.json",
+      "verified": false,
+      "stage": "explicit_spoken_correction",
+      "source_report_sha256": "fd6df950c0ef68fb337d175fdbf147aa9d0004d988ec6e8691b48f5c3cd71eb6"
+    },
+    {
+      "file": "telugu-short-alias-fix-recovery.json",
+      "verified": false,
+      "stage": "explicit_spoken_correction",
+      "source_report_sha256": "e763a7b3ef251d687b898367f93c072ef7742ee80956a749a7a3e31fcf7afbaf"
+    },
+    {
+      "file": "telugu-short-native-instruction-recovery.json",
+      "verified": true,
+      "stage": "complete",
+      "source_report_sha256": "383ac4dd2b5f61e8ea831f3b5d195fd9d223618260720b2ea0e3b335afddc893"
+    },
+    {
+      "file": "telugu-short-recovery-workflow.json",
+      "verified": true,
+      "stage": "complete",
+      "source_report_sha256": "94a63d51d5eddaf5a661d0fca47ef508c23f4a713bd80faa6cf1f802659376bd"
+    },
+    {
+      "file": "barge-in-retest.json",
+      "verified": false,
+      "stage": "waiting_for_native_readback",
+      "source_report_sha256": "00fb3ff1257b93583a293291f03ffbe273edf6ede1cb35459b93bb71aa4cbc9b"
+    },
+    {
+      "file": "barge-in-final.json",
+      "verified": true,
+      "stage": "complete",
+      "source_report_sha256": "3a077309f0f152fff72100cb943cff83ec3c68c4dda18b6ef73f559610b31222"
+    },
+    {
+      "file": "saved-draft-recovery.json",
+      "verified": true,
+      "stage": "complete",
+      "source_report_sha256": "06f2db20075dbf95b5b4ba491e643c135bb1bd12c5bb47f5ba96cbb638446d78"
+    }
+  ],
+  "missing_sources": []
+}

@@ -186,6 +186,165 @@ def test_native_shorthand_negation_can_only_retain_saved_received_total(receipt)
     assert count_evidence_error([{"line_id": "tea", "received": 99, "damaged": 2}], receipt, text.replace("98", "99")) is not None
 
 
+@pytest.mark.parametrize("text", [
+    "असम चाय अट्ठानवे कार्टन मिले पांच खराब. बटर बिस्कुट चालीस कार्टन मिले शून्य खराब. ये गिनती सेव करो",
+    "ಅಸ್ಸಾಂ ಟೀ ತೊಂಬತ್ತೆಂಟು ಕಾರ್ಟನ್ ಬಂದಿವೆ ಐದು ಹಾಳಾಗಿವೆ. ಬಟರ್ ಬಿಸ್ಕತ್ತುಗಳು ನಲವತ್ತು ಪೆಟ್ಟಿಗೆಗಳು ಬಂದಿವೆ ಸೊನ್ನೆ ಹಾಳಾಗಿವೆ. ಈ ಲೆಕ್ಕಗಳನ್ನು ಉಳಿಸಿ",
+    "Assam Tea received digits nine eight cartons five damaged. Butter Biscuits received digits four zero cartons zero damaged.",
+    "టీ వచ్చినవి అంకెలుగా తొమ్మిది ఎనిమిది కార్టన్స్ ఐదు డ్యామేజ్. బిస్కెట్లు వచ్చినవి అంకెలుగా నాలుగు సున్నా కార్టన్స్ సున్నా డ్యామేజ్.",
+])
+def test_regional_counts_and_explicit_digit_repeat(receipt, text):
+    from docksuno.voice import count_evidence_error
+    counts = [{"line_id": "tea", "received": 98, "damaged": 5}, {"line_id": "biscuits", "received": 40, "damaged": 0}]
+    assert count_evidence_error(counts, receipt, text) is None
+
+
+def test_hindi_actual_native_save_command_is_exactly_scoped(receipt):
+    from docksuno.voice import count_evidence_error
+    counts = [{"line_id": "tea", "received": 98, "damaged": 5}, {"line_id": "biscuits", "received": 40, "damaged": 0}]
+    # Actual quiet native ASR output from the first Hindi locale matrix case.
+    text = "Assam Tea 98 कार्टन मिले, 5 खराब। Butter Biscuits 40 कार्टन मिले, 0 खराब। यह गिनती सेव करो।"
+    assert count_evidence_error(counts, receipt, text) is None
+    assert count_evidence_error(counts, receipt, text.replace("यह गिनती", "यह milk 12 गिनती")) is not None
+    assert count_evidence_error(counts, receipt, text.replace("यह गिनती", "यह दूध गिनती")) is not None
+
+
+def test_unclear_telugu_correction_requests_short_repeat_without_inventing(receipt):
+    from docksuno.voice import count_evidence_error
+    receipt["lines"][0].update(received=98, damaged=5)
+    receipt["lines"][1].update(received=40, damaged=0)
+    counts = [{"line_id": "tea", "received": 98, "damaged": 2}]
+    actual = "ఆగండి, Assam Tea డ్యామేజ్డ్ రెండు మాత్రమే, టైప్ కాదు. టీ వచ్చినవి 98, బిస్కెట్లు 40 వచ్చాయి. జీరో డ్యామేజ్. సరిచేసి సేవ్ చెయ్."
+    error = count_evidence_error(counts, receipt, actual)
+    assert error and "only the full item name and final damaged count" in error
+    assert receipt["lines"][0]["damaged"] == 5
+    assert count_evidence_error(counts, receipt, "Assam Tea రెండు డ్యామేజ్.") is None
+    assert count_evidence_error([{"line_id": "tea", "received": 99, "damaged": 2}], receipt, "Assam Tea రెండు డ్యామేజ్.") is not None
+
+
+@pytest.mark.parametrize("damage_word", ["డ్యామేజ్", "డ్యామేజ్డ్"])
+def test_telugu_damage_only_native_alias_keeps_saved_received(receipt, damage_word):
+    from docksuno.voice import count_evidence_error
+    receipt["lines"][0].update(received=98, damaged=5)
+    counts = [{"line_id": "tea", "received": 98, "damaged": 2}]
+    text = f"Assam Tea రెండు {damage_word}."
+    assert count_evidence_error(counts, receipt, text) is None
+    assert count_evidence_error([{**counts[0], "received": 99}], receipt, text) is not None
+    assert count_evidence_error(counts, receipt, text + " టైప్ కాదు.") is not None
+    receipt["lines"][0].update(received=None, damaged=None)
+    assert count_evidence_error(counts, receipt, text) is not None
+
+
+def test_received_repeat_never_coerces_conflicting_numbers(receipt):
+    from docksuno.voice import ReceivedRepeatCheck
+    check = ReceivedRepeatCheck()
+    p90 = [{"line_id": "tea", "received": 90, "damaged": 5}]
+    p98 = [{"line_id": "tea", "received": 98, "damaged": 5}]
+    assert check.check(p90, receipt, 1) == {"tea": 90}
+    assert check.check(p90, receipt, 1) == {"tea": 90}  # A model retry is not a worker repeat.
+    assert check.check(p98, receipt, 2) == {"tea": 98}  # Conflict: nothing is silently corrected.
+    assert check.check(p98, receipt, 3) == {}
+    assert receipt["lines"][0]["received"] is None  # Check does not mutate workflow state.
+    receipt["revision"] += 1
+    assert check.check(p98, receipt, 4) == {"tea": 98}  # Concurrent edit invalidates prior check.
+
+
+def test_regional_repeat_guard_requires_actual_second_worker_utterance(receipt, monkeypatch):
+    import asyncio
+    from types import SimpleNamespace
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from docksuno.voice import router
+    checks, writes = [], []
+    class Service:
+        def get_receipt(self, _): return deepcopy(receipt)
+        def update_lines(self, *args): writes.append(args); return deepcopy(receipt)
+    class Client:
+        def __init__(self, **kwargs): self.aio = self
+        async def aclose(self): pass
+    class Runner:
+        def __init__(self, **kwargs): self.agent = kwargs["agent"]
+        async def close(self): pass
+        async def run_live(self, **kwargs):
+            base = dict(error_code=None, error_message=None, input_transcription=None, output_transcription=None, content=None, interrupted=False, turn_complete=False)
+            tool = SimpleNamespace(name="propose_counts")
+            args = {"expected_revision": 1, "line_id": "tea", "received": 98, "damaged": 5}
+            spoken = SimpleNamespace(text="Tea 98 received five damaged", finished=True)
+            yield SimpleNamespace(**{**base, "input_transcription": spoken})
+            checks.append(await self.agent.before_tool_callback(tool, args, None))
+            checks.append(await self.agent.before_tool_callback(tool, args, None))
+            assert not writes
+            yield SimpleNamespace(**{**base, "input_transcription": spoken})
+            checks.append(await self.agent.before_tool_callback(tool, args, None))
+            if checks[-1] is None:
+                next(t for t in self.agent.tools if t.__name__ == "propose_counts")(**args)
+            yield SimpleNamespace(**{**base, "turn_complete": True})
+            await asyncio.Future()
+    monkeypatch.setattr("docksuno.voice.get_service", lambda: Service())
+    monkeypatch.setattr("docksuno.voice.voice_settings", lambda: {"configured": True, "provider": "developer", "model": "test-live"})
+    monkeypatch.setattr("google.genai.Client", Client)
+    monkeypatch.setattr("google.adk.runners.Runner", Runner)
+    app = FastAPI(); app.include_router(router)
+    messages = []
+    with TestClient(app) as client:
+        with client.websocket_connect("/api/voice/live/test") as ws:
+            ws.send_json({"type": "auth", "token": "operator-demo", "locale": "te-IN"})
+            while not messages or messages[-1].get("type") != "turn_complete": messages.append(ws.receive_json())
+            ws.send_json({"type": "end"})
+    assert checks[0]["code"] == "repeat_received_count"
+    assert checks[1]["status"] == 422
+    assert checks[2] is None and len(writes) == 1
+    assert any(m.get("code") == "repeat_received_count" for m in messages)
+
+
+@pytest.mark.parametrize("locale", ["fr-FR", "", {"code": "te-IN"}])
+def test_native_locale_rejects_unknown_or_unvalidated_values(monkeypatch, locale):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from docksuno.voice import router
+    app = FastAPI(); app.include_router(router)
+    with TestClient(app) as client:
+        with client.websocket_connect("/api/voice/live/test") as ws:
+            ws.send_json({"type": "auth", "token": "operator-demo", "locale": locale})
+            assert ws.receive_json()["code"] == "unsupported_locale"
+
+
+@pytest.mark.parametrize("locale,speech_code", [("en-IN", "en-IN"), ("hi-IN", "hi-IN"), ("te-IN", "te-IN"), ("kn-IN", "kn")])
+def test_native_selected_locale_reaches_prompt_and_supported_sdk_config(receipt, monkeypatch, locale, speech_code):
+    import asyncio
+    from types import SimpleNamespace
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from docksuno.voice import router
+    class Service:
+        def get_receipt(self, _): return deepcopy(receipt)
+    class Client:
+        def __init__(self, **kwargs): self.aio = self
+        async def aclose(self): pass
+    class Runner:
+        def __init__(self, **kwargs):
+            assert locale in kwargs["agent"].instruction
+            assert "For a damage-only correction, fetch the current receipt and carry forward its already saved received total" in kwargs["agent"].instruction
+        async def close(self): pass
+        async def run_live(self, **kwargs):
+            config = kwargs["run_config"]
+            assert config.speech_config.language_code == speech_code
+            assert config.input_audio_transcription.language_codes is None  # Developer SDK rejects this field.
+            yield SimpleNamespace(error_code=None, error_message=None, input_transcription=None, output_transcription=None, content=None, interrupted=False, turn_complete=True)
+            await asyncio.Future()
+    monkeypatch.setattr("docksuno.voice.get_service", lambda: Service())
+    monkeypatch.setattr("docksuno.voice.voice_settings", lambda: {"configured": True, "provider": "developer", "model": "test-live"})
+    monkeypatch.setattr("google.genai.Client", Client)
+    monkeypatch.setattr("google.adk.runners.Runner", Runner)
+    app = FastAPI(); app.include_router(router)
+    with TestClient(app) as client:
+        with client.websocket_connect("/api/voice/live/test") as ws:
+            ws.send_json({"type": "auth", "token": "operator-demo", "locale": locale})
+            assert ws.receive_json()["locale"] == locale
+            assert ws.receive_json()["locale"] == locale
+            assert ws.receive_json()["type"] == "turn_complete"
+            ws.send_json({"type": "end"})
+
+
 def test_input_evidence_preserves_finalized_segments_and_finished_only_repeats():
     from docksuno.voice import InputEvidence
     evidence = InputEvidence()

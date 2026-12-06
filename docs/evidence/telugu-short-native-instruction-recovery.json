@@ -1,0 +1,31 @@
+{
+  "locale": "te-IN",
+  "verified": true,
+  "stage": "complete",
+  "receipt_id": "afce49c9fe134c7f9864af28a641ae36",
+  "audio_bytes": 924004,
+  "event_counts": {
+    "status": 2,
+    "metrics": 1,
+    "audio": 77,
+    "transcript": 23,
+    "turn_complete": 3,
+    "receipt": 2
+  },
+  "source_report_sha256": "383ac4dd2b5f61e8ea831f3b5d195fd9d223618260720b2ea0e3b335afddc893",
+  "fixtures": {},
+  "completed_transcripts": [
+    {
+      "speaker": "assistant",
+      "text": "नमस्कार! Assam Tea మరియు Butter Biscounts కౌంట్‌లను నమోదు చేసేటప్పుడు, ప్రతి సంఖ్యకు ముందు పూర్తి ప్రొడక్ట్ పేరును స్పష్టంగా చెప్పండి. ఎలాంటి మార్పులు చేయవద్దు."
+    },
+    {
+      "speaker": "operator",
+      "text": "Assam Tea రెండు డ్యామేజ్డ్."
+    },
+    {
+      "speaker": "assistant",
+      "text": "Assam Tea ప్రస్తుత రసీదులో 98 కార్టన్లు రిసీవ్ అయినట్లు ఉంది. మీరు చెప్పిన మార్పుతో, కొత్త డ్యామేజ్డ్ కౌంట్ 2ని సేవ్ చేస్తున్నాను."
+    }
+  ]
+}

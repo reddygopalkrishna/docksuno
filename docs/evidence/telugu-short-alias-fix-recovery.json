@@ -1,0 +1,32 @@
+{
+  "locale": "te-IN",
+  "verified": false,
+  "stage": "explicit_spoken_correction",
+  "receipt_id": "afce49c9fe134c7f9864af28a641ae36",
+  "audio_bytes": 811204,
+  "event_counts": {
+    "status": 2,
+    "metrics": 1,
+    "audio": 68,
+    "transcript": 21,
+    "turn_complete": 2
+  },
+  "error_type": "TimeoutError",
+  "message": "TimeoutError",
+  "source_report_sha256": "e763a7b3ef251d687b898367f93c072ef7742ee80956a749a7a3e31fcf7afbaf",
+  "fixtures": {},
+  "completed_transcripts": [
+    {
+      "speaker": "assistant",
+      "text": "నමస్తే అండి! మీరు పొందే ప్రతి వస్తువుకు, Assam Tea మరియు Butter Biscuits అని పూర్తి పేరు చెప్పిన తర్వాతే అందుకున్న మరియు పాడైన వివరాలు తెలపండి."
+    },
+    {
+      "speaker": "operator",
+      "text": "Assam Tea రెండు damaged."
+    },
+    {
+      "speaker": "assistant",
+      "text": "అస్సాం టీ మొత్తం ఎన్ని వచ్చాయో, అలాగే పాడైనవి ఎన్ని ఉన్నాయో పూర్తి వివరాలు దయచేసి చెప్పండి."
+    }
+  ]
+}

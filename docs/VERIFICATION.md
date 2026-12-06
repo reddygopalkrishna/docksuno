@@ -1,4 +1,27 @@
-# Verification — 5 December 2026
+# Verification — 6 December 2026
+
+## Final source checks — 6 December 2026, 10:03 IST
+
+**172 tests passed: 147 backend and 25 frontend.** The final regional correction regressions and actual native Runner instruction assertion are included. The complete frozen backend suite passed in 7.60 seconds: 104 voice, 22 workflow, 9 deployment, 6 sandbox/request bounds, 4 configuration and 2 API tests. The frontend source did not change after its successful 25-test/build run. The final Docker build passed.
+
+The public app container was rebuilt while preserving the same tunnel URL and Firestore data. Installed `voice.py` and `agents.py` SHA256 values exactly matched the frozen source (`96b6274c…` and `28402a1b…`). Public HTML, health and authenticated orders returned 200; unauthenticated mutation returned 401; foreign-origin mutation returned 403. This deliberate replacement reset the documented process voice budget to 20 starts; no provider session was opened during the refresh. Evidence: `.local/review/final-container-check.json`.
+
+The expanded source scan covered 148 publishable paths, including 14 allowlisted `docs/evidence/` JSON reports and `scripts/export_evidence.py`, with zero known credential patterns. The four-commit history scan was also clean. A separate scan of 225 decompressed XML/relation members in the generated PPTX found none. See [security and publication readiness](SECURITY_READINESS.md) for scope and remaining integration gates.
+
+## Static video page verification — 6 December 2026
+
+`docs/index.html` uses no JavaScript dependencies or analytics and points to the final 116.01-second MP4, deck and brief. Five local asset links resolved. Chrome loaded the video with native controls, decoded-ready state and no media error. Desktop and a 390-pixel mobile viewport were visually inspected; the mobile document width was exactly 390 pixels with no horizontal overflow. The temporary viewport override was reset afterward. The default English caption track loaded and an actual caption was visibly rendered at 00:12 during native browser playback; playback was paused after verification. Caption timing is explicitly labeled approximate. The page explicitly labels synthetic worker speech, actual Gemini responses, local hosting dependency and pending Google Cloud integrations. `docs/.nojekyll` is ready for publication from the main branch's `/docs` folder; this verification did not enable GitHub Pages.
+
+## Release checks — 6 December 2026, 09:53 IST
+
+The current source, including the Hindi damaged-count synonym and public-sandbox guards, passed **144 backend tests and 25 frontend tests**. The backend breakdown is 101 voice, 22 workflow, 9 deployment, 6 request/sandbox bounds, 4 configuration and 2 API tests. TypeScript compilation and the Vite production build passed. These checks used the existing Firestore emulator with test-specific collection prefixes; they did not restart services or open provider sessions.
+
+Commands used: `GOOGLE_CLOUD_PROJECT=demo-docksuno FIRESTORE_EMULATOR_HOST=127.0.0.1:8085 backend/.venv/bin/python -m pytest backend/tests -q`, then `npm test` and `npm run build` in `frontend/`. Only the existing upstream Starlette/AnyIO deprecation and ADK experimental-schema warnings were emitted. `npm audit --omit=dev` reported zero known vulnerabilities in production dependencies at this check; this does not cover Python or development dependencies.
+
+A publication scan covered all four reachable commits and 125 tracked/untracked publishable paths. It found no Google API-key, GitHub-token, private-key or OAuth-refresh-token patterns and no credential filenames. No publishable file exceeded 10 MiB. `git diff --check` passed. This is a known-pattern scan, not proof against every possible secret format. Private `.env`, `.local/`, provider recordings/logs and dependency directories remain excluded.
+
+The temporary public URL returned healthy emulator/demo status without authentication. Complete container logs showed two accepted voice sessions, leaving an inferred 18 of the fixed 20 starts; no new voice session was opened for this check. Its earlier English synthetic-audio workflow passed through exact native readback, simulated approval, posting/retry and audited reversal. See [temporary sandbox evidence](../infra/REVIEW_SANDBOX.md). The latest narrow Hindi synonym change had not yet been rebuilt into that container at this check; deployment source equality must be rechecked after the coordinated image refresh.
+
 
 ## Voice reliability update — 5 December 2026
 

@@ -34,6 +34,23 @@ from websockets.asyncio.client import connect
 
 REPORT: dict = {}
 REPORT_PATH = Path(__file__).resolve().parent.parent / ".local" / "live-smoke-last.json"
+RECORDED_AUDIO: dict[str, bytearray] = {}
+
+
+def export_recorded_audio(directory):
+    if not directory:
+        return
+    directory.mkdir(parents=True, exist_ok=True)
+    files = []
+    for name, pcm in RECORDED_AUDIO.items():
+        path = directory / (name + ".wav")
+        with wave.open(str(path), "wb") as target:
+            target.setnchannels(1)
+            target.setsampwidth(2)
+            target.setframerate(16000 if name.startswith("input-") else 24000)
+            target.writeframes(pcm)
+        files.append({"path": str(path), "pcm_bytes": len(pcm), "sample_rate": 16000 if name.startswith("input-") else 24000})
+    checkpoint(recorded_audio=files)
 
 
 def checkpoint(stage: str | None = None, **values):
@@ -69,6 +86,11 @@ def arguments():
     parser.add_argument("--clarification-audio", type=Path, help="One explicit-name clarification WAV after an ambiguous initial turn; never silently retries")
     parser.add_argument("--resume-receipt", help="Resume native readback of an unconfirmed LIVE-SMOKE synthetic receipt whose corrected counts are already saved")
     parser.add_argument("--audio-tail-ms", type=int, default=3000, help="Continue PCM silence after each WAV for native VAD (default 3000ms; 1000 reproduces the previous harness)")
+    parser.add_argument("--locale", choices=["en-IN", "te-IN", "hi-IN", "kn-IN"], default="en-IN", help="Selected native locale; records the actual requested language")
+    parser.add_argument("--repeat-initial", type=int, choices=[0, 1, 2], default=0, help="Maximum explicit spoken initial-count repeats after clarification (recorded, never hidden)")
+    parser.add_argument("--audio-record-dir", type=Path, help="Save synthetic input and native PCM output by test stage for demo evidence")
+    parser.add_argument("--capture-dir", type=Path, help="Pause at named synthetic-demo checkpoints until NAME.continue exists for real UI capture")
+    parser.add_argument("--browser-approval", action="store_true", help="Wait for actual browser confirmation/approval/posting instead of simulating those actions over HTTP")
     return parser.parse_args()
 
 
@@ -93,6 +115,7 @@ async def main(args) -> int:
     if parsed.scheme not in {"http", "https"} or (parsed.scheme != "https" and parsed.hostname not in {"localhost", "127.0.0.1", "::1"}):
         raise ValueError("Use HTTPS for a remote DockSuno endpoint")
     report = REPORT
+    report["locale"] = args.locale
     report.update({"verified_at": datetime.now(timezone.utc).isoformat(), "provider_verified": False, "native_microphone_verified": False, "input_mode": "audio_fixtures" if args.initial_audio and args.correction_audio else "text_or_mixed", "audio_tail_ms": args.audio_tail_ms, "metrics": [], "audio_bytes": 0, "interruptions": 0, "workflow_verified": False, "transcripts": [], "event_counts": {}})
     checkpoint("preflight")
     async with httpx.AsyncClient(base_url=base, timeout=20) as http:
@@ -144,12 +167,23 @@ async def main(args) -> int:
         report["receipt_id"] = receipt["id"]
         report["delivery_id"] = receipt["delivery_id"]
         root = "/receipts/" + receipt["id"]
+        async def capture_gate(name):
+            if not args.capture_dir:
+                return
+            args.capture_dir.mkdir(parents=True, exist_ok=True)
+            (args.capture_dir / (name + ".json")).write_text(json.dumps({"receipt_id": receipt["id"], "delivery_id": receipt["delivery_id"], "receipt": receipt}, indent=2))
+            checkpoint("capture_" + name)
+            deadline = time.monotonic() + 120
+            while not (args.capture_dir / (name + ".continue")).exists():
+                if time.monotonic() > deadline:
+                    raise TimeoutError("Demo capture checkpoint timed out: " + name)
+                await asyncio.sleep(0.25)
         ws_parts = parsed._replace(scheme="wss" if parsed.scheme == "https" else "ws", path=parsed.path + "/api/voice/live/" + receipt["id"])
         checkpoint("connecting", receipt_id=receipt["id"], delivery_id=receipt["delivery_id"])
         stage_audio = 0
         readback_busy = False
-        async with connect(urlunparse(ws_parts), max_size=2**20, open_timeout=15) as ws:
-            await ws.send(json.dumps({"type": "auth", "token": operator}))
+        async with connect(urlunparse(ws_parts), origin=f"{parsed.scheme}://{parsed.netloc}", max_size=2**20, open_timeout=15) as ws:
+            await ws.send(json.dumps({"type": "auth", "token": operator, "locale": args.locale}))
 
             async def consume_until(predicate, timeout=60):
                 nonlocal receipt, stage_audio, readback_busy
@@ -178,7 +212,11 @@ async def main(args) -> int:
                         receipt = message["receipt"]
                         checkpoint(latest_receipt={"revision": receipt["revision"], "status": receipt["status"], "lines": [{k: line.get(k) for k in ("line_id", "received", "damaged", "saleable", "missing")} for line in receipt["lines"]]})
                     if kind == "audio":
-                        count = len(base64.b64decode(message["data"], validate=True))
+                        pcm = base64.b64decode(message["data"], validate=True)
+                        count = len(pcm)
+                        if args.audio_record_dir:
+                            name = "native-" + re.sub(r"[^a-z0-9_-]", "-", report.get("stage", "unknown"))
+                            RECORDED_AUDIO.setdefault(name, bytearray()).extend(pcm)
                         report["audio_bytes"] += count
                         stage_audio += count
                     if kind == "metrics":
@@ -204,6 +242,9 @@ async def main(args) -> int:
                     await ws.send(json.dumps({"type": "text", "text": text}))
                     return
                 # Stream fixture at realtime pace and append silence so VAD can finish.
+                if args.audio_record_dir:
+                    number = 1 + sum(name.startswith("input-") for name in RECORDED_AUDIO)
+                    RECORDED_AUDIO[f"input-{number:02d}"] = bytearray(audio)
                 checkpoint(last_input_mode="audio_fixture", last_input_bytes=len(audio), last_input_duration_seconds=round(len(audio)/32000, 2))
                 payload = audio + b"\0" * (32 * args.audio_tail_ms)
                 for offset in range(0, len(payload), 1280):
@@ -227,14 +268,19 @@ async def main(args) -> int:
                 else:
                     await send_input(initial_text, initial_audio)
                 checkpoint("waiting_for_initial_counts")
-                if clarification_audio:
+                if clarification_audio or args.repeat_initial:
                     await consume_until(lambda m: m.get("type") == "turn_complete" and stage_audio > 0)
                     checkpoint(first_turn_counts_correct=counts_are(5))
-                    if not counts_are(5):
-                        checkpoint("sending_explicit_clarification", clarification_used=True)
-                        await send_input("For Assam Tea: 98 received, five damaged. For Butter Biscuits: 40 received, zero damaged.", clarification_audio)
+                    attempts = max(args.repeat_initial, 1 if clarification_audio else 0)
+                    for attempt in range(attempts):
+                        if counts_are(5):
+                            break
+                        checkpoint("sending_explicit_clarification", clarification_used=True, clarification_attempts=attempt + 1)
+                        await send_input("For Assam Tea: 98 received, five damaged. For Butter Biscuits: 40 received, zero damaged.", clarification_audio or initial_audio)
                         checkpoint("waiting_for_clarified_counts")
-                        await consume_until(lambda m: m.get("type") == "turn_complete" and counts_are(5) and stage_audio > 0)
+                        await consume_until(lambda m: m.get("type") == "turn_complete" and stage_audio > 0)
+                    if not counts_are(5):
+                        raise RuntimeError("Initial counts did not match after bounded explicit spoken clarification; no confirmation or posting")
                 else:
                     try:
                         await consume_until(lambda m: counts_are(5) and stage_audio > 0 and (m.get("type") == "audio" if args.barge_in else m.get("type") == "turn_complete"))
@@ -243,12 +289,14 @@ async def main(args) -> int:
                             initial_task.cancel()
                             with contextlib.suppress(asyncio.CancelledError):
                                 await initial_task
+                await capture_gate("initial_counts")
                 checkpoint("sending_correction")
                 await send_input("Wait, correction: tea has TWO damaged cartons, not five. Received remains 98. Biscuits remain 40 received and zero damaged. Save the correction using your tool. Do not confirm or approve.", correction_audio)
                 checkpoint("waiting_for_corrected_counts")
                 await consume_until(lambda m: m.get("type") == "turn_complete" and counts_are(2) and stage_audio > 0)
                 if args.barge_in and report["interruptions"] == 0:
                     raise RuntimeError("Correction succeeded but no provider interruption event was observed; barge-in is not verified")
+                await capture_gate("corrected_counts")
             checkpoint("waiting_for_native_readback")
             stage_audio = 0
             await ws.send(json.dumps({"type": "readback", "expected_revision": receipt["revision"]}))
@@ -259,6 +307,7 @@ async def main(args) -> int:
             await ws.send(json.dumps({"type": "readback_played", "expected_revision": receipt["revision"], "token": receipt["readback"]["token"]}))
             await consume_until(lambda m: m.get("type") == "readback_complete")
             report["native_readback_verified"] = True
+            await capture_gate("readback_reviewed")
             await ws.send(json.dumps({"type": "end"}))
         checkpoint("confirming_and_approving", provider_verified=True)
         # This is an automated synthetic review, not evidence of human microphone use.
@@ -267,22 +316,36 @@ async def main(args) -> int:
         tea = next(line for line in receipt["lines"] if line["line_id"] == "tea")
         assert (tea["saleable"], tea["damaged"], tea["missing"]) == (96, 2, 2)
         assert receipt.get("readback", {}).get("completed"), "Native readback did not complete"
-        review = {"expected_revision": receipt["revision"], "token": receipt["readback"]["token"]}
-        receipt = await api(root + "/confirm", review)
-        receipt = await api(root + "/approve", {"expected_revision": receipt["revision"]}, role="supervisor")
-        posting = {"expected_revision": receipt["revision"], "idempotency_key": "live-smoke-post"}
-        checkpoint("posting_and_retrying")
-        receipt = await api(root + "/commit", posting)
-        repeated = await api(root + "/commit", posting)
-        assert repeated["result"] == receipt["result"], "Duplicate post changed result"
+        if args.browser_approval:
+            checkpoint("awaiting_browser_posting")
+            deadline = time.monotonic() + 300
+            while receipt["status"] != "committed":
+                if time.monotonic() > deadline:
+                    raise TimeoutError("Actual browser approval/posting did not finish")
+                await asyncio.sleep(0.5)
+                receipt = await api(root)
+            assert receipt["confirmed_revision"] == receipt["revision"] == receipt["approved_revision"]
+            report["review_mode"] = "actual_browser_demo_role_sessions"
+            await capture_gate("posted")
+        else:
+            review = {"expected_revision": receipt["revision"], "token": receipt["readback"]["token"]}
+            receipt = await api(root + "/confirm", review)
+            receipt = await api(root + "/approve", {"expected_revision": receipt["revision"]}, role="supervisor")
+            posting = {"expected_revision": receipt["revision"], "idempotency_key": "live-smoke-post"}
+            checkpoint("posting_and_retrying")
+            receipt = await api(root + "/commit", posting)
+            repeated = await api(root + "/commit", posting)
+            assert repeated["result"] == receipt["result"], "Duplicate post changed result"
         report["receipt_number"] = receipt["result"]["receipt_number"]
         report["case_id"] = receipt["result"]["case_id"]
         report["workflow_verified"] = True
         checkpoint("reversing_synthetic_stock")
         reversed_receipt = await api(root + "/reverse", {"expected_revision": receipt["revision"], "reason": "Automated synthetic Live smoke test completed; reverse its stock movements", "idempotency_key": "live-smoke-reverse"}, role="supervisor")
         report["reversed"] = reversed_receipt["status"] == "reversed"
-        report["limitations"] = ["Actual microphone capture and acoustic noise performance require a separate device test", "Automated API review simulates human actions", "Synthetic test receipt and audit records remain visible"]
+        review_limit = "Browser review uses separate demo operator and supervisor sessions" if args.browser_approval else "Automated API review simulates human actions"
+        report["limitations"] = ["Actual microphone capture and acoustic noise performance require a separate device test", review_limit, "Synthetic test receipt and audit records remain visible"]
         checkpoint("complete", verified=True, final_receipt={"id": reversed_receipt["id"], "revision": reversed_receipt["revision"], "status": reversed_receipt["status"]})
+        export_recorded_audio(args.audio_record_dir)
         print(json.dumps(report, indent=2))
         return 0
 
@@ -295,6 +358,7 @@ if __name__ == "__main__":
         raise SystemExit(asyncio.run(main(args)))
     except (Exception, AssertionError) as error:
         checkpoint(verified=False, error_type=type(error).__name__, message=safe_error(error))
+        export_recorded_audio(getattr(args, "audio_record_dir", None))
         print(json.dumps(REPORT, indent=2))
         print(f"Live smoke failed during {REPORT.get('stage', 'startup')}; partial report saved to {REPORT_PATH}", file=sys.stderr)
         raise SystemExit(1)

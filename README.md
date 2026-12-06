@@ -2,6 +2,8 @@
 
 Voice-assisted warehouse receiving with revision-bound confirmation, supervisor approval and atomic Firestore posting. Built for Build with Google Gemini, PS 02.
 
+[Open the temporary reviewer sandbox](https://gale-stewart-pole-creature.trycloudflare.com). It contains synthetic data, uses the Gemini Developer API and depends on the host computer staying online. This is not a Cloud Run or Gemini Enterprise deployment.
+
 ## Run locally
 
 Requirements: Docker Desktop running, Node.js 22+ with npm, Python and [uv](https://docs.astral.sh/uv/). The Google emulator container includes its required Java runtime; no host Java/Firebase CLI installation or Cloud Billing is needed.
@@ -60,5 +62,7 @@ The workflow tests use the real Firestore emulator and isolated collection prefi
 ## Google submission status
 
 The intended submission stack is Google Cloud Gemini Live + Python ADK + Cloud Run + Firestore + Agent Runtime/Gemini Enterprise + Cloud Logging. Real Developer API audio output, ADK count corrections and native browser readback have been observed; see `docs/VERIFICATION.md` for exact evidence and remaining audio-input checks. Local Firestore and the supervisor test screen are development implementations. Cloud model access, Cloud Run deployment and Gemini Enterprise registration remain outstanding. See `docs/GOOGLE_CLOUD.md`, `infra/DEPLOYMENT.md` and `docs/SUBMISSION.md`.
+
+A bounded temporary public review sandbox can serve the packaged app while billing is unavailable. It uses isolated emulator records and the Developer API; it does not complete Google Cloud hosting or Gemini Enterprise integration. Its URL depends on this computer staying online. See [review sandbox setup and limits](infra/REVIEW_SANDBOX.md).
 
 Never commit `.env` files, cloud credentials or real warehouse information. Provider/model/hosting/seat costs and accuracy targets are not measured results until the evaluation is run.

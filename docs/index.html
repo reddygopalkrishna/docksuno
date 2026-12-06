@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#20242d">
+  <meta name="description" content="Watch DockSuno's working warehouse receiving prototype: speak counts, correct a receipt, review the exact revision and post safely.">
+  <title>DockSuno — Watch the working prototype</title>
+  <style>
+    :root { color-scheme:light; --canvas:#f4f3ef; --surface:#fff; --ink:#202632; --muted:#5d6572; --line:#e1e4e8; --blue:#355de5; --graphite:#20242d; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; background:var(--canvas); color:var(--ink); font:16px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    a { color:#294bc2; text-underline-offset:4px; }
+    a:focus-visible,video:focus-visible { outline:3px solid #355de5; outline-offset:5px; }
+    .skip { position:absolute; left:16px; top:-80px; padding:10px 16px; background:white; z-index:2; }
+    .skip:focus { top:12px; }
+    .wrap { width:min(1120px,calc(100% - 48px)); margin-inline:auto; }
+    header { background:var(--graphite); color:white; }
+    .top { min-height:82px; display:flex; align-items:center; justify-content:space-between; gap:20px; }
+    .brand { display:flex; align-items:center; gap:12px; font-weight:750; font-size:23px; letter-spacing:-.7px; }
+    .mark { display:grid; place-items:center; width:39px; height:39px; background:#355de5; border-radius:11px; font-size:25px; }
+    .context { font-size:13px; color:#c8d0df; text-align:right; }
+    main { padding-top:56px; padding-bottom:56px; }
+    .eyebrow { margin:0 0 12px; color:#294bc2; font-size:12px; font-weight:750; letter-spacing:1.7px; text-transform:uppercase; }
+    h1 { font-size:clamp(34px,5vw,56px); line-height:1.12; letter-spacing:-2px; max-width:800px; margin:0; font-weight:740; }
+    .intro { max-width:720px; margin:20px 0 24px; color:var(--muted); font-size:18px; line-height:1.65; }
+    .actions { display:flex; flex-wrap:wrap; gap:12px; }
+    .button { min-height:48px; padding:11px 20px; border:1px solid #c8cfd8; border-radius:9px; text-decoration:none; color:var(--ink); font-weight:650; background:white; display:inline-flex; align-items:center; justify-content:center; gap:10px; }
+    .button.primary { background:var(--blue); color:white; border-color:var(--blue); }
+    .button.primary:hover { background:#294bc2; }
+    .button:not(.primary):hover { background:#f7f7f5; }
+    .availability { color:var(--muted); font-size:13px; margin:12px 0 32px; max-width:740px; }
+    .video-card { background:var(--surface); border:1px solid var(--line); border-radius:17px; overflow:hidden; box-shadow:0 10px 34px #20242d07; }
+    .video-heading { padding:19px 24px; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
+    h2 { margin:0; font-size:20px; line-height:1.35; letter-spacing:-.4px; }
+    .tag { display:inline-flex; align-items:center; gap:8px; color:#23634c; background:#edf6f0; font-size:12px; font-weight:700; padding:5px 11px; border-radius:30px; }
+    .tag::before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor; }
+    video { display:block; width:100%; aspect-ratio:16/9; height:auto; background:var(--graphite); }
+    .video-notes { display:flex; justify-content:space-between; align-items:start; gap:24px; padding:20px 24px; }
+    .video-notes p { margin:0; max-width:730px; color:var(--muted); font-size:14px; }
+    .video-notes strong { color:var(--ink); font-weight:650; }
+    .download { white-space:nowrap; font-size:14px; font-weight:650; }
+    .detail-grid { margin-top:24px; display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+    .panel { padding:27px; background:white; border:1px solid var(--line); border-radius:14px; }
+    .panel p { color:var(--muted); font-size:14px; margin:11px 0 0; }
+    .counts { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:24px; }
+    .count { border-left:2px solid #dce4fc; padding-left:13px; }
+    .count strong { display:block; font-size:34px; font-weight:720; line-height:1.2; letter-spacing:-1px; font-variant-numeric:tabular-nums; }
+    .count span { font-size:12px; color:var(--muted); }
+    .count:first-child strong { color:#23634c; }
+    .resource-list { display:grid; gap:10px; margin-top:21px; }
+    .resource-list a { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:10px 0; border-bottom:1px solid #eceef1; font-size:14px; text-decoration:none; font-weight:650; }
+    .resource-list a:hover { text-decoration:underline; }
+    .resource-list span { font-size:11px; font-weight:500; letter-spacing:.5px; color:var(--muted); }
+    .status { margin-top:24px; border-left:3px solid #b8c7f6; padding:3px 0 3px 19px; max-width:940px; }
+    .status h2 { font-size:15px; }
+    .status p { margin:7px 0 0; color:var(--muted); font-size:13px; line-height:1.7; }
+    footer { border-top:1px solid #dcdfe3; padding:22px 0 28px; color:var(--muted); font-size:12px; }
+    .foot { display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+    @media(max-width:700px) { .wrap { width:calc(100% - 32px); } main { padding-top:34px; } .top { min-height:74px; } .context { font-size:11px; max-width:130px; } h1 { letter-spacing:-1.3px; } .intro { font-size:16px; } .detail-grid { grid-template-columns:1fr; gap:16px; margin-top:16px; } .video-heading { padding:17px; } .video-notes { padding:17px; display:block; } .download { display:inline-block; margin-top:13px; min-height:32px; } .panel { padding:22px; } }
+    @media(max-width:390px) { .actions { display:grid; } .brand { font-size:20px; gap:9px; } .mark { width:34px; height:34px; } .context { max-width:105px; } .count { padding-left:9px; } .count strong { font-size:30px; } .count span { font-size:11px; } }
+    @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#demo">Skip to the demo video</a>
+  <header><div class="wrap top"><div class="brand"><span class="mark" aria-hidden="true">D</span>DockSuno</div><div class="context">Build with Google Gemini<br>PS 02 · Working prototype</div></div></header>
+  <main class="wrap">
+    <p class="eyebrow">Voice-assisted warehouse receiving</p>
+    <h1>A spoken correction.<br>A receipt you can trust.</h1>
+    <p class="intro">Speak the counts, correct what changed, then review the exact revision. A separate human confirmation and supervisor approval come before inventory is posted.</p>
+    <div class="actions"><a class="button primary" href="https://gale-stewart-pole-creature.trycloudflare.com">Try the sandbox <span aria-hidden="true">↗</span></a><a class="button" href="https://github.com/reddygopalkrishna/docksuno">View source on GitHub <span aria-hidden="true">↗</span></a></div>
+    <p class="availability">The interactive sandbox is a temporary local deployment with synthetic data. It requires the host computer to stay online; the video below remains available independently.</p>
+
+    <section class="video-card" id="demo" aria-labelledby="video-title">
+      <div class="video-heading"><h2 id="video-title">Watch the working flow</h2><span class="tag">Actual prototype recording</span></div>
+      <video controls playsinline preload="metadata" aria-label="DockSuno prototype demonstration" aria-describedby="video-evidence">
+        <source src="submission/output/DockSuno_Demo.mp4" type="video/mp4">
+        <track src="submission/output/DockSuno_Demo.en.vtt" kind="captions" srclang="en" label="English (approximate timing)" default>
+        Your browser cannot play this video. <a href="submission/output/DockSuno_Demo.mp4">Download the MP4</a> to watch it.
+      </video>
+      <div class="video-notes"><p id="video-evidence"><strong>Synthetic worker speech. Actual Gemini responses.</strong> This edited demonstration uses the working interface and synthetic warehouse records. It is not a human-microphone or warehouse-noise evaluation.</p><a class="download" href="submission/output/DockSuno_Demo.mp4" download>Download video ↓</a></div>
+    </section>
+
+    <div class="detail-grid">
+      <section class="panel" aria-labelledby="receipt-title"><p class="eyebrow">The correction in this demo</p><h2 id="receipt-title">Five damaged becomes two.</h2><p>For the Assam Tea line: 100 expected, 98 received. Correcting damage from five to two creates a new revision and invalidates earlier review.</p><div class="counts" aria-label="Corrected tea quantities"><div class="count"><strong>96</strong><span>Saleable</span></div><div class="count"><strong>2</strong><span>Quarantined</span></div><div class="count"><strong>2</strong><span>Missing</span></div></div></section>
+      <section class="panel" aria-labelledby="resources-title"><p class="eyebrow">Review the evidence</p><h2 id="resources-title">The build, decisions and boundaries.</h2><div class="resource-list"><a href="submission/output/DockSuno_Final_Deck.pdf">Submission deck <span>PDF ↗</span></a><a href="submission/output/DockSuno_Prototype_Brief.pdf">Prototype brief <span>PDF ↗</span></a><a href="https://github.com/reddygopalkrishna/docksuno/blob/main/docs/VERIFICATION.md">Verification and known limits <span>GITHUB ↗</span></a></div></section>
+    </div>
+    <aside class="status" aria-labelledby="integration-title"><h2 id="integration-title">Integration status</h2><p>The demo uses Google ADK, the Gemini Developer API and a Firestore emulator. Cloud Run hosting, Google Cloud Vertex Gemini, live Firestore and the Gemini Enterprise supervisor journey remain pending. The temporary sandbox does not establish those cloud integrations.</p></aside>
+  </main>
+  <footer><div class="wrap foot"><span>DockSuno · Hackathon prototype · December 2026</span><span>Revision-bound review. Atomic posting. Audited reversal.</span></div></footer>
+</body>
+</html>

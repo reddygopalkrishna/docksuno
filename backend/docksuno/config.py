@@ -22,6 +22,9 @@ def settings() -> Settings:
     if mode not in {"local", "cloud"}:
         raise RuntimeError("DOCKSUNO_MODE must be local or cloud")
     local = mode == "local"
+    if os.getenv("DOCKSUNO_PUBLIC_SANDBOX") == "1":
+        if not local or not os.getenv("DOCKSUNO_COLLECTION_PREFIX", "").startswith("review_"):
+            raise RuntimeError("Public sandbox requires local mode and an isolated review_ collection prefix")
     emulator = os.getenv("FIRESTORE_EMULATOR_HOST", "127.0.0.1:8085") if local else None
     project = os.getenv("GOOGLE_CLOUD_PROJECT", "demo-docksuno" if local else "")
     operator = os.getenv("DOCKSUNO_OPERATOR_TOKEN", "operator-demo" if local else "")

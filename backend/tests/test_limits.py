@@ -35,3 +35,74 @@ def test_rate_limit_expires_and_health_remains_available():
         assert client.get('/api/health').status_code == 200
         stamp[0] = 61
         assert client.post('/api/echo', content='d').status_code == 200
+
+
+def review_app(**kwargs):
+    from docksuno.limits import PublicSandboxBounds
+    from fastapi import WebSocket
+    app = FastAPI()
+    app.add_middleware(PublicSandboxBounds, **kwargs)
+    @app.post('/api/echo')
+    def echo(): return {'ok': True}
+    @app.websocket('/voice')
+    async def voice(ws: WebSocket):
+        await ws.accept()
+        try:
+            while True:
+                text = await ws.receive_text()
+                await ws.send_text(text)
+        except Exception:
+            pass
+    return app
+
+
+def test_public_sandbox_rejects_cross_origin_mutation_and_websocket():
+    from starlette.websockets import WebSocketDisconnect
+    with TestClient(review_app()) as client:
+        assert client.post('/api/echo', headers={'Origin':'https://evil.example'}).status_code == 403
+        assert client.post('/api/echo', headers={'Origin':'http://testserver'}).status_code == 200
+        assert client.post('/api/echo').status_code == 200  # Bearer-auth API scripts remain supported.
+        for origin in [None, 'https://evil.example', 'null']:
+            with pytest.raises(WebSocketDisconnect) as error:
+                with client.websocket_connect('/voice', headers={'Origin':origin} if origin else {}):
+                    pass
+            assert error.value.code == 1008
+
+
+def test_public_sandbox_voice_budget_and_slot_recovery():
+    from starlette.websockets import WebSocketDisconnect
+    with TestClient(review_app(max_sessions=2, max_active=1)) as client:
+        with client.websocket_connect('/voice', headers={'Origin':'http://testserver'}) as first:
+            first.send_text('one')
+            assert first.receive_text() == 'one'
+            with pytest.raises(WebSocketDisconnect) as error:
+                with client.websocket_connect('/voice', headers={'Origin':'http://testserver'}): pass
+            assert error.value.code == 1013
+        with client.websocket_connect('/voice', headers={'Origin':'http://testserver'}) as second:
+            second.send_text('two')
+            assert second.receive_text() == 'two'
+        with pytest.raises(WebSocketDisconnect) as error:
+            with client.websocket_connect('/voice', headers={'Origin':'http://testserver'}): pass
+        assert error.value.code == 1013
+
+
+def test_public_sandbox_voice_frame_size_and_time_limit():
+    from starlette.websockets import WebSocketDisconnect
+    with TestClient(review_app(max_seconds=0.1)) as client:
+        with client.websocket_connect('/voice', headers={'Origin':'http://testserver'}) as ws:
+            ws.send_text('x' * 65537)
+            with pytest.raises(WebSocketDisconnect) as error: ws.receive_text()
+            assert error.value.code == 1008
+        with client.websocket_connect('/voice', headers={'Origin':'http://testserver'}) as ws:
+            with pytest.raises(WebSocketDisconnect) as error: ws.receive_text()
+            assert error.value.code == 1000
+
+
+def test_global_rate_limit_cannot_be_bypassed_with_different_client_ips():
+    app = FastAPI()
+    app.add_middleware(RequestBounds, requests_per_minute=1, global_limit=True)
+    @app.get('/api/test')
+    def get(): return {'ok':True}
+    with TestClient(app, client=('first', 1)) as first, TestClient(app, client=('second', 2)) as second:
+        assert first.get('/api/test').status_code == 200
+        assert second.get('/api/test').status_code == 429

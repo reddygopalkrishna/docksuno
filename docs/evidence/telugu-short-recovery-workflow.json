@@ -1,0 +1,86 @@
+{
+  "locale": "te-IN",
+  "verified_at": "2026-12-06T04:32:14.390635+00:00",
+  "updated_at": "2026-12-06T04:33:01.989503+00:00",
+  "provider": "developer",
+  "model": "gemini-4-live",
+  "database": "firestore-emulator",
+  "verified": true,
+  "stage": "complete",
+  "provider_verified": true,
+  "workflow_verified": true,
+  "native_microphone_verified": false,
+  "input_mode": "text_or_mixed",
+  "native_readback_verified": true,
+  "receipt_id": "afce49c9fe134c7f9864af28a641ae36",
+  "delivery_id": "LIVE-SMOKE-47a8036a6c00",
+  "receipt_number": "RCV-AFCE49C9FE",
+  "case_id": "CASE-AFCE49C9FE",
+  "reversed": true,
+  "clarification_used": false,
+  "interruptions": 0,
+  "metrics": [
+    {
+      "name": "connection_to_first_audio_ms",
+      "value": 1270.6,
+      "scope": "session_greeting"
+    }
+  ],
+  "audio_bytes": 2189762,
+  "audio_tail_ms": 3000,
+  "event_counts": {
+    "status": 2,
+    "metrics": 1,
+    "audio": 173,
+    "transcript": 48,
+    "turn_complete": 2,
+    "readback_start": 1,
+    "receipt": 2,
+    "readback_audio_end": 1,
+    "readback_complete": 1
+  },
+  "latest_receipt": {
+    "revision": 3,
+    "status": "readback_ready",
+    "lines": [
+      {
+        "line_id": "tea",
+        "received": 98,
+        "damaged": 2,
+        "saleable": 96,
+        "missing": 2
+      },
+      {
+        "line_id": "biscuits",
+        "received": 40,
+        "damaged": 0,
+        "saleable": 40,
+        "missing": 0
+      }
+    ]
+  },
+  "final_receipt": {
+    "id": "afce49c9fe134c7f9864af28a641ae36",
+    "revision": 3,
+    "status": "reversed"
+  },
+  "limitations": [
+    "Actual microphone capture and acoustic noise performance require a separate device test",
+    "Automated API review simulates human actions",
+    "Synthetic test receipt and audit records remain visible"
+  ],
+  "source_report_sha256": "94a63d51d5eddaf5a661d0fca47ef508c23f4a713bd80faa6cf1f802659376bd",
+  "fixtures": {},
+  "completed_transcripts": [
+    {
+      "stage": "waiting_for_greeting",
+      "speaker": "assistant",
+      "text": "నમsకారం! దయచేసి మీరు కౌంట్స్ చెప్పేటప్పుడు, ముందుగా ఉత్పత్తి పూర్తి పేరుని స్పష్టంగా చెప్పండి. ఈ డెలివరీలో ఉన్న 'Assam Tea' మరియు 'Butter Biscuits' పేర్లను ఉపయోగించి, వాటన్నిటికీ విడివిడిగా రిసీవ్డ్ మరియు డ్యామేజ్డ్ కౌంట్లను చెప్పగలరు. ప్రస్తుతానికి నేను ఎటువంటి మార్పులు చేయడం లేదు."
+    },
+    {
+      "stage": "waiting_for_native_readback",
+      "speaker": "assistant",
+      "text": "PO 4821, delivery LIVE-SMOKE-47a8036a6c00, revision 3. Assam Tea: 98 received, 2 damaged; 96 saleable, 2 quarantined and 2 missing. Butter Biscuits: 40 received, 0 damaged; 40 saleable, 0 quarantined and 0 missing. Check these counts, then tap Confirm. Inventory has not been changed."
+    }
+  ]
+}

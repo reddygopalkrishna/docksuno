@@ -1,0 +1,67 @@
+[
+  {
+    "verified": true,
+    "stage": "complete",
+    "receipt_id": "b31e4ac303044fdfb9694a5c5b640c09",
+    "receipt_number": "RCV-B31E4AC303",
+    "reversed": true,
+    "first_turn_counts_correct": null,
+    "clarification_used": false,
+    "interruptions": 0,
+    "message": null,
+    "case": "explicit-1",
+    "exit_code": 0
+  },
+  {
+    "verified": true,
+    "stage": "complete",
+    "receipt_id": "e81a68a6ebea4acbb4cd13ca6a3ae5c2",
+    "receipt_number": "RCV-E81A68A6EB",
+    "reversed": true,
+    "first_turn_counts_correct": null,
+    "clarification_used": false,
+    "interruptions": 0,
+    "message": null,
+    "case": "explicit-2",
+    "exit_code": 0
+  },
+  {
+    "verified": true,
+    "stage": "complete",
+    "receipt_id": "03066c19cd9f4c8b87923c8489c533e0",
+    "receipt_number": "RCV-03066C19CD",
+    "reversed": true,
+    "first_turn_counts_correct": null,
+    "clarification_used": false,
+    "interruptions": 0,
+    "message": null,
+    "case": "explicit-3",
+    "exit_code": 0
+  },
+  {
+    "verified": false,
+    "stage": "waiting_for_corrected_counts",
+    "receipt_id": "4502b2103a7643db95f487066c2588fc",
+    "receipt_number": null,
+    "reversed": null,
+    "first_turn_counts_correct": true,
+    "clarification_used": false,
+    "interruptions": 0,
+    "message": "Native voice connection failed. Check server credentials/model access or use local voice mode.",
+    "case": "short-name-recovery",
+    "exit_code": 1
+  },
+  {
+    "verified": false,
+    "stage": "waiting_for_greeting",
+    "receipt_id": "ebc0f8abe7e246218f2d609b30f74fd8",
+    "receipt_number": null,
+    "reversed": null,
+    "first_turn_counts_correct": null,
+    "clarification_used": false,
+    "interruptions": 0,
+    "message": "Native voice connection failed. Check server credentials/model access or use local voice mode.",
+    "case": "barge-in",
+    "exit_code": 1
+  }
+]

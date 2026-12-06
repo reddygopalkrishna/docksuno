@@ -1,0 +1,128 @@
+{
+  "locale": "kn-IN",
+  "verified_at": "2026-12-06T04:18:40.399238+00:00",
+  "updated_at": "2026-12-06T04:20:39.645350+00:00",
+  "provider": "developer",
+  "model": "gemini-4-live",
+  "database": "firestore-emulator",
+  "verified": true,
+  "stage": "complete",
+  "provider_verified": true,
+  "workflow_verified": true,
+  "native_microphone_verified": false,
+  "input_mode": "audio_fixtures",
+  "native_readback_verified": true,
+  "receipt_id": "50b92855dd7e4c7f83e8978f32a5867a",
+  "delivery_id": "LIVE-SMOKE-526d59b9e17f",
+  "receipt_number": "RCV-50B92855DD",
+  "case_id": "CASE-50B92855DD",
+  "reversed": true,
+  "first_turn_counts_correct": false,
+  "clarification_used": true,
+  "clarification_attempts": 1,
+  "interruptions": 0,
+  "metrics": [
+    {
+      "name": "connection_to_first_audio_ms",
+      "value": 1258.5,
+      "scope": "session_greeting"
+    }
+  ],
+  "audio_bytes": 3773764,
+  "audio_tail_ms": 3000,
+  "event_counts": {
+    "status": 2,
+    "metrics": 1,
+    "audio": 313,
+    "transcript": 90,
+    "turn_complete": 8,
+    "warning": 1,
+    "receipt": 4,
+    "readback_start": 1,
+    "readback_audio_end": 1,
+    "readback_complete": 1
+  },
+  "latest_receipt": {
+    "revision": 3,
+    "status": "readback_ready",
+    "lines": [
+      {
+        "line_id": "tea",
+        "received": 98,
+        "damaged": 2,
+        "saleable": 96,
+        "missing": 2
+      },
+      {
+        "line_id": "biscuits",
+        "received": 40,
+        "damaged": 0,
+        "saleable": 40,
+        "missing": 0
+      }
+    ]
+  },
+  "final_receipt": {
+    "id": "50b92855dd7e4c7f83e8978f32a5867a",
+    "revision": 3,
+    "status": "reversed"
+  },
+  "limitations": [
+    "Actual microphone capture and acoustic noise performance require a separate device test",
+    "Automated API review simulates human actions",
+    "Synthetic test receipt and audit records remain visible"
+  ],
+  "source_report_sha256": "921b7271cc17cad29fa6639e1a7b17b0fee5fd5bdb021940bc7ceb9c5b937cab",
+  "fixtures": {
+    "initial": {
+      "filename": "kn-IN-initial.wav",
+      "sha256": "1df974eb8e5e88c8d3c960ecf4ec8cabf2fd24236c3ede9d278a4f939517b771"
+    },
+    "correction": {
+      "filename": "kn-IN-correction.wav",
+      "sha256": "a6853c9915ece0ffb9293ffb6f58864061673713d3ed5a9ab02afba1656b4471"
+    }
+  },
+  "completed_transcripts": [
+    {
+      "stage": "waiting_for_greeting",
+      "speaker": "assistant",
+      "text": "ನಮಸ್ಕಾರ! ದಯವಿಟ್ಟು ಪ್ರತಿ ಬಾರಿ ಸ್ವೀಕರಿಸಿದ ಮತ್ತು ಹಾನಿಗೊಳಗಾದ ಸಂಖ್ಯೆಯನ್ನು ಹೇಳುವ ಮೊದಲು, ವಸ್ತುವಿನ ಪೂರ್ಣ ಹೆಸರಾದ 'Assam Tea' ಅಥವಾ 'Butter Biscuits' ಎಂದು ಸ್ಪಷ್ಟವಾಗಿ ಹೇಳಿ."
+    },
+    {
+      "stage": "waiting_for_initial_counts",
+      "speaker": "operator",
+      "text": "Assam Tea 98 ಕಾರ್ಟನ್ ಬಂದಿವೆ, 5 ಹಾಳಾಗಿವೆ. Butter Biscuits 40 ಪೆಟ್ಟಿಗೆಗಳು ಬಂದಿವೆ. 0 ಹಾಳಾಗಿವೆ. ಈ ಲೆಕ್ಕಗಳನ್ನು ಉಳಿಸಿ."
+    },
+    {
+      "stage": "waiting_for_initial_counts",
+      "speaker": "assistant",
+      "text": "ನೀವು ಹೇಳಿದ್ದು ನನಗೆ ಕೇಳಿಸಿದೆ. ದಯವಿಟ್ಟು ಒಂದೊಂದೇ ವಸ್ತುವಿನ ಹೆಸರನ್ನು ಪೂರ್ತಿಯಾಗಿ ಹೇಳಿ, ಸ್ವೀಕರಿಸಿದ ಸಂಖ್ಯೆಯನ್ನು ಬಿಡಿ ಅಂಕೆಗಳಲ್ಲಿ ಅಂದರೆ nine eight ಎಂದು ಉಚ್ಚರಿಸಿ, ನಂತರ ಹಾನಿಗೊಳಗಾದ ಸಂಖ್ಯೆಯನ್ನು ತಿಳಿಸಿ. ಮೊದಲಿಗೆ Assam Tea ಬಗ್ಗೆ ಹೇಳಿ."
+    },
+    {
+      "stage": "waiting_for_clarified_counts",
+      "speaker": "operator",
+      "text": "Assam Tea 98 ಕಾರ್ಟನ್ ಬಂದಿವೆ. 5 ಹಾಳಾಗಿವೆ. Butter Biscuits 40 ಪೆಟ್ಟಿಗೆಗಳು ಬಂದಿವೆ. 0 ಹಾಳಾಗಿವೆ. ಈ ಲೆಕ್ಕಗಳನ್ನು ಉಳಿಸಿ."
+    },
+    {
+      "stage": "waiting_for_clarified_counts",
+      "speaker": "assistant",
+      "text": "ಧನ್ಯವಾದಗಳು. ನೀವು ತಿಳಿಸಿದ Assam Tea ಮತ್ತು Butter Biscuits ಸಂಖ್ಯೆಗಳನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಉಳಿಸಲಾಗಿದೆ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಪರದೆಯ ಮೇಲೆ ಒಮ್ಮೆ ಪರಿಶೀಲಿಸಿ ಅಂತಿಮವಾಗಿ ದೃಢೀಕರಿಸಿ."
+    },
+    {
+      "stage": "waiting_for_corrected_counts",
+      "speaker": "operator",
+      "text": "Assam Tea 98 ಕಾರ್ಟನ್ ಬಂದಿವೆ. 2 ಹಾಳಾಗಿವೆ. Butter Biscuits 40 ಪೆಟ್ಟಿಗೆಗಳು ಬಂದಿವೆ. 0 ಹಾಳಾಗಿವೆ. ಈ ಲೆಕ್ಕಗಳನ್ನು ಉಳಿಸಿ."
+    },
+    {
+      "stage": "waiting_for_corrected_counts",
+      "speaker": "assistant",
+      "text": "ಈಗ Assam Tea ನ ಹಾನಿಗೊಳಗಾದ ಸಂಖ್ಯೆಯನ್ನು ಎರಡಕ್ಕೆ ಅಪ್‌ಡೇಟ್ ಮಾಡಲಾಗಿದೆ. ದಯವಿಟ್ಟು ಪರಿಷ್ಕರಿಸಿದ ಮಾಹಿತಿಯನ್ನು ಪರದೆಯ ಮೇಲೆ ಪರಿಶೀಲಿಸಿ ಅಂತಿಮ ದೃಢೀಕರಣವನ್ನು ನೀಡಿ."
+    },
+    {
+      "stage": "waiting_for_native_readback",
+      "speaker": "assistant",
+      "text": "PO 4821, delivery LIVE-SMOKE-526d59b9e17f, revision 3. Assam Tea: 98 received, 2 damaged; 96 saleable, 2 quarantined and 2 missing. Butter Biscuits: 40 received, 0 damaged; 40 saleable, 0 quarantined and 0 missing. Check these counts, then tap Confirm. Inventory has not been changed."
+    }
+  ]
+}

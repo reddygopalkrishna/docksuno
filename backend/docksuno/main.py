@@ -9,7 +9,7 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from .config import settings
-from .limits import RequestBounds
+from .limits import RequestBounds, PublicSandboxBounds
 from .dependencies import get_actor, get_service
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 
@@ -23,7 +23,11 @@ async def lifespan(app):
 
 
 app = FastAPI(title="DockSuno receiving API", version="0.1.0", lifespan=lifespan)
-app.add_middleware(RequestBounds, max_body_bytes=32768, requests_per_minute=max(30, min(600, int(os.getenv("DOCKSUNO_HTTP_RATE_LIMIT", "180")))) if os.getenv("DOCKSUNO_MODE", "local") == "cloud" else 0)
+public_sandbox = os.getenv("DOCKSUNO_PUBLIC_SANDBOX") == "1"
+http_rate_limit = 180 if public_sandbox else (max(30, min(600, int(os.getenv("DOCKSUNO_HTTP_RATE_LIMIT", "180")))) if os.getenv("DOCKSUNO_MODE", "local") == "cloud" else 0)
+app.add_middleware(RequestBounds, max_body_bytes=32768, global_limit=public_sandbox, requests_per_minute=http_rate_limit)
+if public_sandbox:
+    app.add_middleware(PublicSandboxBounds)
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"], allow_credentials=False, allow_methods=["GET", "POST", "PATCH"], allow_headers=["Authorization", "Content-Type"])
 
 
@@ -40,7 +44,7 @@ async def timing(request: Request, call_next):
 @app.get("/api/health")
 def health():
     config = settings()
-    return {"status": "ok", "database": "firestore-emulator" if config.emulator_host else "firestore", "voice_mode": "local", "demo_auth": config.demo_auth}
+    return {"status": "ok", "database": "firestore-emulator" if config.emulator_host else "firestore", "voice_mode": "local", "demo_auth": config.demo_auth, "public_sandbox": public_sandbox}
 
 
 @app.get("/api/orders")

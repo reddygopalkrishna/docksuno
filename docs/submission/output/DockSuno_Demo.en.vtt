@@ -1,0 +1,47 @@
+WEBVTT
+
+NOTE Sentence-level timings are approximate. Text is taken from the actual capture-v2-report.json final transcripts. Only audio clips included in the edited MP4 are captioned.
+
+1
+00:00:09.620 --> 00:00:13.400
+<v Synthetic worker>For Assam Tea, received 98 cartons, 5 damaged.</v>
+
+2
+00:00:13.400 --> 00:00:17.108
+<v Synthetic worker>For Butter Biscuits, received 40 cartons, 0 damaged.</v>
+
+3
+00:00:21.105 --> 00:00:25.500
+<v Synthetic worker>Correction for Assam Tea, received 98 cartons, 2 damaged, not 5.</v>
+
+4
+00:00:25.500 --> 00:00:28.875
+<v Synthetic worker>Butter Biscuits remains 40 received, 0 damaged.</v>
+
+5
+00:00:29.230 --> 00:00:33.600
+<v Gemini>I've corrected the count for Assam Tea to 98 received with 2 damaged.</v>
+
+6
+00:00:33.600 --> 00:00:36.840
+<v Gemini>Butter Biscuits remains at 40 received and 0 damaged.</v>
+
+7
+00:00:39.035 --> 00:00:46.600
+<v Gemini>PO 4821, delivery LIVE-SMOKE-2920d47b0175, revision 3.</v>
+
+8
+00:00:46.600 --> 00:00:52.300
+<v Gemini>Assam Tea: 98 received, 2 damaged; 96 saleable, 2 quarantined and 2 missing.</v>
+
+9
+00:00:52.300 --> 00:00:58.800
+<v Gemini>Butter Biscuits: 40 received, 0 damaged; 40 saleable, 0 quarantined and 0 missing.</v>
+
+10
+00:00:58.800 --> 00:01:01.500
+<v Gemini>Check these counts, then tap Confirm.</v>
+
+11
+00:01:01.500 --> 00:01:04.580
+<v Gemini>Inventory has not been changed.</v>

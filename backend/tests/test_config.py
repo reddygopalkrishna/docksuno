@@ -30,3 +30,17 @@ def test_cloud_mode_requires_distinct_role_credentials(monkeypatch):
     monkeypatch.setenv("DOCKSUNO_SUPERVISOR_TOKEN", "x" * 32)
     with pytest.raises(RuntimeError, match="distinct"):
         settings()
+
+
+def test_public_sandbox_requires_isolated_local_data(monkeypatch):
+    monkeypatch.setenv('DOCKSUNO_PUBLIC_SANDBOX', '1')
+    monkeypatch.setenv('DOCKSUNO_MODE', 'local')
+    monkeypatch.setenv('GOOGLE_CLOUD_PROJECT', 'demo-docksuno')
+    monkeypatch.setenv('DOCKSUNO_COLLECTION_PREFIX', '')
+    with pytest.raises(RuntimeError, match='isolated review_'):
+        settings()
+    monkeypatch.setenv('DOCKSUNO_COLLECTION_PREFIX', 'review_demo_')
+    assert settings().project == 'demo-docksuno'
+    monkeypatch.setenv('DOCKSUNO_MODE', 'cloud')
+    with pytest.raises(RuntimeError, match='isolated review_'):
+        settings()

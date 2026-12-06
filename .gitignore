@@ -10,6 +10,7 @@ node_modules/
 dist/
 *.tsbuildinfo
 .local/
+docs/submission/.build/
 emulator-data/
 *-debug.log
 .DS_Store

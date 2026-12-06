@@ -8,13 +8,13 @@ import type { Receipt } from './api';
 
 const voiceMocks=vi.hoisted(()=>({
   speak:vi.fn(()=>({stop:vi.fn()})),
-  sessions:[] as Array<{requestReadback:ReturnType<typeof vi.fn>;options:{onStatus:(s:string)=>void;onTranscript:(text:string)=>void;onReceipt:(r:Receipt)=>void;onReadbackState:(s:'speaking'|'complete'|'interrupted')=>void}}>
+  sessions:[] as Array<{requestReadback:ReturnType<typeof vi.fn>;options:{locale?:string;onStatus:(s:string)=>void;onTranscript:(text:string)=>void;onReceipt:(r:Receipt)=>void;onReadbackState:(s:'speaking'|'complete'|'interrupted')=>void}}>
 }));
 vi.mock('./voice',()=>({
   browserSpeechSupported:()=>false,startBrowserRecognition:vi.fn(),speakReadback:voiceMocks.speak,
   GeminiVoiceSession:class{
     requestReadback=vi.fn();
-    constructor(public options:{onStatus:(s:string)=>void;onTranscript:(text:string)=>void;onReceipt:(r:Receipt)=>void;onReadbackState:(s:'speaking'|'complete'|'interrupted')=>void}){voiceMocks.sessions.push(this)}
+    constructor(public options:{locale?:string;onStatus:(s:string)=>void;onTranscript:(text:string)=>void;onReceipt:(r:Receipt)=>void;onReadbackState:(s:'speaking'|'complete'|'interrupted')=>void}){voiceMocks.sessions.push(this)}
     async start(){this.options.onStatus('Gemini Live connected')}
     stop(){this.options.onStatus('Native voice stopped')}
   }
@@ -95,9 +95,11 @@ describe('receipt review safeguards',()=>{
     const user=userEvent.setup();render(<App/>);
     await screen.findByRole('option',{name:'Gemini Live'});
     await user.selectOptions(screen.getByLabelText('Voice mode'),'gemini');
+    await user.selectOptions(screen.getByLabelText('Voice language'),'kn-IN');
     await user.click(screen.getByRole('button',{name:'Read back quantities'}));
     await waitFor(()=>expect(voiceMocks.sessions).toHaveLength(1));
     const live=voiceMocks.sessions[0];
+    expect(live.options.locale).toBe('kn-IN');
     expect(live.requestReadback).toHaveBeenCalledWith(7);
     expect(screen.getByLabelText('Voice mode')).toBeDisabled();
     expect(voiceMocks.speak).not.toHaveBeenCalled();

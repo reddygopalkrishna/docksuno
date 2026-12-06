@@ -1,0 +1,86 @@
+{
+  "locale": "hi-IN",
+  "verified_at": "2026-12-06T04:17:19.239538+00:00",
+  "updated_at": "2026-12-06T04:18:40.255206+00:00",
+  "provider": "developer",
+  "model": "gemini-4-live",
+  "database": "firestore-emulator",
+  "verified": false,
+  "stage": "waiting_for_clarified_counts",
+  "provider_verified": false,
+  "workflow_verified": false,
+  "native_microphone_verified": false,
+  "input_mode": "audio_fixtures",
+  "receipt_id": "c31085d8ca3142b6b1534bcf93c33079",
+  "delivery_id": "LIVE-SMOKE-5002d7a29455",
+  "first_turn_counts_correct": false,
+  "clarification_used": true,
+  "clarification_attempts": 2,
+  "interruptions": 0,
+  "metrics": [
+    {
+      "name": "connection_to_first_audio_ms",
+      "value": 1556.0,
+      "scope": "session_greeting"
+    }
+  ],
+  "audio_bytes": 2219048,
+  "audio_tail_ms": 3000,
+  "event_counts": {
+    "status": 2,
+    "metrics": 1,
+    "audio": 186,
+    "transcript": 59,
+    "turn_complete": 6
+  },
+  "error_type": "RuntimeError",
+  "message": "Initial counts did not match after bounded explicit spoken clarification; no confirmation or posting",
+  "source_report_sha256": "7449ac4f1a30743f8678f475e0dbe07a90976e3236219b8b224641b4ac962c21",
+  "fixtures": {
+    "initial": {
+      "filename": "hi-IN-initial.wav",
+      "sha256": "8416674ff0f49426ca79a51059dd4e939a61ce6d4392d8bf119f1af7d276cde0"
+    },
+    "correction": {
+      "filename": "hi-IN-correction.wav",
+      "sha256": "39c39aa729d95b48d995c2f8baabc8d58d3302df7de49cea158300a275a42368"
+    }
+  },
+  "completed_transcripts": [
+    {
+      "stage": "waiting_for_greeting",
+      "speaker": "assistant",
+      "text": "नमस्ते! रिसीविंग शुरू करने के लिए, कृपया हर आइटम का पूरा नाम बताकर उसके रिसीव्ड और डैमेज्ड काउंट्स बताएं। आपको Assam Tea और Butter Biscuits के लिए अलग-अलग काउंट्स बताने होंगे। अभी कोई काउंट्स अपडेट नहीं किए जा रहे हैं, बस आप सही से जानकारी दें।"
+    },
+    {
+      "stage": "waiting_for_initial_counts",
+      "speaker": "operator",
+      "text": "Assam Tea 98 कार्टन मिले, 5 खराब। Butter Biscuits 40 कार्टन मिले, 0 खराब। यह गिनती सेव करो।"
+    },
+    {
+      "stage": "waiting_for_initial_counts",
+      "speaker": "assistant",
+      "text": "मुझे माफ़ी चाहिए, पर आपकी बात स्पष्ट नहीं हो पाई। कृपया फिर से बताएं, Assam Tea के कितने कार्टन रिसीव हुए और कितने डैमेज्ड हैं? और Butter Biscuits के लिए भी सही गिनती स्पष्ट करें।"
+    },
+    {
+      "stage": "waiting_for_clarified_counts",
+      "speaker": "operator",
+      "text": "Assam Tea 98 कार्टन मिले, 5 खराब। Butter Biscuits 40 कार्टन मिले, 0 खराब। यह गिनती सेव करो।"
+    },
+    {
+      "stage": "waiting_for_clarified_counts",
+      "speaker": "assistant",
+      "text": "कृपया पुष्टि करें कि Assam Tea के 98 कार्टन रिसीव हुए हैं और 5 डैमेज्ड हैं। साथ ही, Butter Biscuits के 40 कार्टन रिसीव हुए हैं और 0 डैमेज्ड हैं।"
+    },
+    {
+      "stage": "waiting_for_clarified_counts",
+      "speaker": "operator",
+      "text": "Assam Tea 98 कार्टन मिले, 5 खराब। Butter Biscuits 40 कार्टन मिले, 0 खराब। यह गिनती सेव करो।"
+    },
+    {
+      "stage": "waiting_for_clarified_counts",
+      "speaker": "assistant",
+      "text": "मुझे अफ़सोस है, बट सिस्टम अभी भी इसे स्वीकार नहीं कर पा रहा है। कृपया Assam Tea और Butter Biscuits के पूरे नाम और उनके रिसीव्ड और डैमेज्ड कार्टन की संख्या साफ़-साफ़ दोबारा बताएं।"
+    }
+  ]
+}

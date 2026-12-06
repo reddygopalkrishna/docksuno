@@ -1,0 +1,108 @@
+{
+  "locale": "te-IN",
+  "verified_at": "2026-12-06T04:20:39.788610+00:00",
+  "updated_at": "2026-12-06T04:23:05.591444+00:00",
+  "provider": "developer",
+  "model": "gemini-4-live",
+  "database": "firestore-emulator",
+  "verified": false,
+  "stage": "waiting_for_corrected_counts",
+  "provider_verified": false,
+  "workflow_verified": false,
+  "native_microphone_verified": false,
+  "input_mode": "audio_fixtures",
+  "receipt_id": "afce49c9fe134c7f9864af28a641ae36",
+  "delivery_id": "LIVE-SMOKE-47a8036a6c00",
+  "first_turn_counts_correct": false,
+  "clarification_used": true,
+  "clarification_attempts": 1,
+  "interruptions": 0,
+  "metrics": [
+    {
+      "name": "connection_to_first_audio_ms",
+      "value": 1585.2,
+      "scope": "session_greeting"
+    }
+  ],
+  "audio_bytes": 3328330,
+  "audio_tail_ms": 3000,
+  "event_counts": {
+    "status": 2,
+    "metrics": 1,
+    "audio": 258,
+    "transcript": 78,
+    "turn_complete": 7,
+    "warning": 1,
+    "receipt": 1
+  },
+  "latest_receipt": {
+    "revision": 2,
+    "status": "draft",
+    "lines": [
+      {
+        "line_id": "tea",
+        "received": 98,
+        "damaged": 5,
+        "saleable": 93,
+        "missing": 2
+      },
+      {
+        "line_id": "biscuits",
+        "received": 40,
+        "damaged": 0,
+        "saleable": 40,
+        "missing": 0
+      }
+    ]
+  },
+  "error_type": "TimeoutError",
+  "message": "Timed out during waiting_for_corrected_counts; see the partial report for received audio, transcripts and latest receipt",
+  "source_report_sha256": "5256047746587a5f7c870632c0da1a9f7abd66e498ea616856f4b592394007b3",
+  "fixtures": {
+    "initial": {
+      "filename": "telugu-mixed-initial.wav",
+      "sha256": "24f70ffadfed5c6dfc5286465454cf04121049177deed6cad4a099fe122c79b9"
+    },
+    "correction": {
+      "filename": "telugu-mixed-correction.wav",
+      "sha256": "e0c7b30a3b16f24af9d320bb66cc2774c13ae2c21d9f2391c4eceba35c3109f4"
+    }
+  },
+  "completed_transcripts": [
+    {
+      "stage": "waiting_for_greeting",
+      "speaker": "assistant",
+      "text": "నమస్తే అండి! Assam Tea మరియు Butter Biscuits కౌంట్స్ చెప్పేటప్పుడు, దయచేసి ముందుగా ఆయా ప్రొడక్ట్ పేర్లను పూర్తిగా చెప్పి, ఆ తర్వాత received మరియు damaged కౌంట్ వివరాలు తెలియజేయండి."
+    },
+    {
+      "stage": "waiting_for_initial_counts",
+      "speaker": "operator",
+      "text": "Assam Tea 98 cartons వచ్చాయి, 5 cartons damaged. Butter Biscuits 40 cartons వచ్చాయి, 0 damaged. ఈ లెక్కలు సేవ్ చెయ్."
+    },
+    {
+      "stage": "waiting_for_initial_counts",
+      "speaker": "assistant",
+      "text": "మీరు చెప్పిన లెక్కలను సేవ్ చేయడానికి ముందు, ఒక చిన్న వెరిఫికేషన్. మీరు Assam Tea తొమ్మిది ఎనిమిది (98) కార్టన్లు వచ్చాయని, అందులో ఐదు (5) డ్యామేజ్ అని చెప్పారు. అలాగే, Butter Biscuits నాలుగు సున్నా (40) కార్టన్లు వచ్చాయని, సున్నా (0) డ్యామేజ్ అని చెప్పారు. ఈ వివరాలను ఒక్కసారి విడివిడి అంకెలుగా (nine eight, four zero) మరోసారి స్పష్టంగా చెప్తారా?"
+    },
+    {
+      "stage": "waiting_for_clarified_counts",
+      "speaker": "operator",
+      "text": "Assam Tea 98 cartons వచ్చాయి, 5 cartons damaged. Butter Biscuits 40 cartons వచ్చాయి, 0 damaged. ఈ లెక్కలు సేవ్ చెయ్."
+    },
+    {
+      "stage": "waiting_for_clarified_counts",
+      "speaker": "assistant",
+      "text": "మీరు చెప్పిన లెక్కలు సేవ్ అయ్యాయి. Assam Tea received నైట్ ఎయిట్ (98), damaged ఫైవ్ (5) మరియు Butter Biscuits received ఫోర్ జీరో (40), damaged జీరో (0) గా నమోదు చేయబడ్డాయి."
+    },
+    {
+      "stage": "waiting_for_corrected_counts",
+      "speaker": "operator",
+      "text": "ఆగండి, Assam Tea డ్యామేజ్డ్ రెండు మాత్రమే, టైప్ కాదు. టీ వచ్చినవి 98, బిస్కెట్లు 40 వచ్చాయి. జీరో డ్యామేజ్. సరిచేసి సేవ్ చెయ్."
+    },
+    {
+      "stage": "waiting_for_corrected_counts",
+      "speaker": "assistant",
+      "text": "అలాగే, మీరు చెప్పిన వివరాల ప్రకారం Assam Tea received కౌంట్ 98, damaged కౌంట్ 2 మరియు Butter Biscuits received కౌంట్ 40, damaged కౌంట్ 0 గా సరిదిద్దాలి. అయితే ఈ మార్పులను సేవ్ చేయడానికి ముందు, స్పష్టత కోసం, దయచేసి ఒక్కొక్క ప్రొడక్ట్ పూర్తి పేరును మరియు వాటి రిసీవ్డ్ మరియు డ్యామేజ్డ్ కౌంట్లను విడివిడిగా మళ్ళీ ఒకసారి చెబుతారా?"
+    }
+  ]
+}

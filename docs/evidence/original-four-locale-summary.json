@@ -1,0 +1,50 @@
+[
+  {
+    "locale": "en-IN",
+    "verified": true,
+    "stage": "complete",
+    "native_readback_verified": true,
+    "receipt_id": "50175c2ff9b44d80ab108fd68af9db6f",
+    "reversed": true,
+    "first_turn_counts_correct": null,
+    "clarification_attempts": null,
+    "message": null,
+    "case": "english"
+  },
+  {
+    "locale": "hi-IN",
+    "verified": false,
+    "stage": "waiting_for_clarified_counts",
+    "native_readback_verified": null,
+    "receipt_id": "c31085d8ca3142b6b1534bcf93c33079",
+    "reversed": null,
+    "first_turn_counts_correct": false,
+    "clarification_attempts": 2,
+    "message": "Initial counts did not match after bounded explicit spoken clarification; no confirmation or posting",
+    "case": "hindi"
+  },
+  {
+    "locale": "kn-IN",
+    "verified": true,
+    "stage": "complete",
+    "native_readback_verified": true,
+    "receipt_id": "50b92855dd7e4c7f83e8978f32a5867a",
+    "reversed": true,
+    "first_turn_counts_correct": false,
+    "clarification_attempts": 1,
+    "message": null,
+    "case": "kannada"
+  },
+  {
+    "locale": "te-IN",
+    "verified": false,
+    "stage": "waiting_for_corrected_counts",
+    "native_readback_verified": null,
+    "receipt_id": "afce49c9fe134c7f9864af28a641ae36",
+    "reversed": null,
+    "first_turn_counts_correct": false,
+    "clarification_attempts": 1,
+    "message": "Timed out during waiting_for_corrected_counts; see the partial report for received audio, transcripts and latest receipt",
+    "case": "telugu"
+  }
+]

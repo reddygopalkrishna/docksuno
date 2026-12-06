@@ -1,0 +1,138 @@
+{
+  "locale": "hi-IN",
+  "verified_at": "2026-12-06T04:26:40.050645+00:00",
+  "updated_at": "2026-12-06T04:28:48.441272+00:00",
+  "provider": "developer",
+  "model": "gemini-4-live",
+  "database": "firestore-emulator",
+  "verified": true,
+  "stage": "complete",
+  "provider_verified": true,
+  "workflow_verified": true,
+  "native_microphone_verified": false,
+  "input_mode": "audio_fixtures",
+  "native_readback_verified": true,
+  "receipt_id": "2576b526efac40858dbc1febe537c8a3",
+  "delivery_id": "LIVE-SMOKE-62d03668ea99",
+  "receipt_number": "RCV-2576B526EF",
+  "case_id": "CASE-2576B526EF",
+  "reversed": true,
+  "first_turn_counts_correct": false,
+  "clarification_used": true,
+  "clarification_attempts": 2,
+  "interruptions": 0,
+  "metrics": [
+    {
+      "name": "connection_to_first_audio_ms",
+      "value": 1329.5,
+      "scope": "session_greeting"
+    }
+  ],
+  "audio_bytes": 3924494,
+  "audio_tail_ms": 3000,
+  "event_counts": {
+    "status": 2,
+    "metrics": 1,
+    "audio": 327,
+    "transcript": 98,
+    "turn_complete": 9,
+    "warning": 1,
+    "receipt": 4,
+    "readback_start": 1,
+    "readback_audio_end": 1,
+    "readback_complete": 1
+  },
+  "latest_receipt": {
+    "revision": 3,
+    "status": "readback_ready",
+    "lines": [
+      {
+        "line_id": "tea",
+        "received": 98,
+        "damaged": 2,
+        "saleable": 96,
+        "missing": 2
+      },
+      {
+        "line_id": "biscuits",
+        "received": 40,
+        "damaged": 0,
+        "saleable": 40,
+        "missing": 0
+      }
+    ]
+  },
+  "final_receipt": {
+    "id": "2576b526efac40858dbc1febe537c8a3",
+    "revision": 3,
+    "status": "reversed"
+  },
+  "limitations": [
+    "Actual microphone capture and acoustic noise performance require a separate device test",
+    "Automated API review simulates human actions",
+    "Synthetic test receipt and audit records remain visible"
+  ],
+  "source_report_sha256": "78b01c7ca506d8c271214f14ef5c50ed37d4e6f8d23503b6c77901c4f99c1cdc",
+  "fixtures": {
+    "initial": {
+      "filename": "hi-IN-initial.wav",
+      "sha256": "8416674ff0f49426ca79a51059dd4e939a61ce6d4392d8bf119f1af7d276cde0"
+    },
+    "correction": {
+      "filename": "hi-IN-correction.wav",
+      "sha256": "39c39aa729d95b48d995c2f8baabc8d58d3302df7de49cea158300a275a42368"
+    }
+  },
+  "completed_transcripts": [
+    {
+      "stage": "waiting_for_greeting",
+      "speaker": "assistant",
+      "text": "नमस्ते! Assam Tea और Butter Biscuits के काउंट्स बताते समय, पहले प्रोडक्ट का पूरा नाम ज़रूर बताएं। कृपया करके हर आइटम का रिसीव्ड और डैमेज्ड काउंट बताने से पहले उसका सही नाम लें।"
+    },
+    {
+      "stage": "waiting_for_initial_counts",
+      "speaker": "operator",
+      "text": "Assam Tea 98 कार्टन मिले, 5 खराब। Butter Biscuits 40 कार्टन मिले, 0 खराब। यह गिनती सेव करो।"
+    },
+    {
+      "stage": "waiting_for_initial_counts",
+      "speaker": "assistant",
+      "text": "Assam Tea के लिए मुझे 98 और Butter Biscuits के लिए 40 सुनाई दिया। पर नियम के मुताबिक, कृपया एक बार फिर प्रोडक्ट का नाम लेकर रिसीव्ड काउंट को अलग-अलग डिजिट्स में बताएं, और साथ ही डैमेज्ड काउंट भी बताएं।"
+    },
+    {
+      "stage": "waiting_for_clarified_counts",
+      "speaker": "operator",
+      "text": "Assam Tea 98 कार्टन मिले, 5 खराब। Butter Biscuits 40 कार्टन मिले, 0 खराब। यह गिनती सेव करो।"
+    },
+    {
+      "stage": "waiting_for_clarified_counts",
+      "speaker": "assistant",
+      "text": "Assam Tea के लिए रिसीव्ड काउंट नौ आठ, और Butter Biscuits के लिए चार शून्य है। कृपया एक बार फिर प्रोडक्ट का नाम लेकर, रिसीव्ड काउंट की डिजिट्स अलग-अलग बताएं, जैसे 'नौ आठ', और फिर डैमेज्ड काउंट भी बताएं।"
+    },
+    {
+      "stage": "waiting_for_clarified_counts",
+      "speaker": "operator",
+      "text": "Assam Tea 98 कार्टन मिले, 5 खराब। Butter Biscuits 40 कार्टन मिले, 0 खराब। यह गिनती सेव करो।"
+    },
+    {
+      "stage": "waiting_for_clarified_counts",
+      "speaker": "assistant",
+      "text": "मैंने Assam Tea के 98 कार्टन, जिनमें से 5 खराब हैं, और Butter Biscuits के 40 कार्टन, जिनमें से शून्य खराब हैं, सिस्टम में सेव कर दिए हैं। कृपया UI में इन्हें चेक करके कंफर्मेशन ज़रूर टैप करें।"
+    },
+    {
+      "stage": "waiting_for_corrected_counts",
+      "speaker": "operator",
+      "text": "Assam Tea 98 कार्टन मिले, 2 खराब। Butter Biscuits 40 कार्टन मिले, 0 खराब। यह गिनती सेव करो।"
+    },
+    {
+      "stage": "waiting_for_corrected_counts",
+      "speaker": "assistant",
+      "text": "मैंने Assam Tea का डैमेज्ड काउंट अपडेट करके 2 कर दिया है। नए आंकड़े सेव हो गए हैं, कृपया UI में चेक करके कंफर्मेशन ज़रूर टैप करें।"
+    },
+    {
+      "stage": "waiting_for_native_readback",
+      "speaker": "assistant",
+      "text": "PO 4821, delivery LIVE dash SMOKE dash 62d03668ea99, revision 3. Assam Tea: 98 received, 2 damaged; 96 saleable, 2 quarantined and 2 missing. Butter Biscuits: 40 received, 0 damaged; 40 saleable, 0 quarantined and 0 missing. Check these counts, then tap Confirm. Inventory has not been changed."
+    }
+  ]
+}

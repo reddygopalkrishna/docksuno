@@ -125,7 +125,7 @@ export class NativeTranscriptBuffer {
 
 export type VoiceMetric = { name: string; value: number; scope: string; model?: string; provider?: string };
 type NativeOptions = {
-  receiptId: string; token: string; onReceipt: (receipt: Receipt) => void;
+  receiptId: string; token: string; locale?: string; onReceipt: (receipt: Receipt) => void;
   onTranscript: (text: string) => void; onStatus: (status: string) => void;
   onError: (message: string) => void; onInterrupted: () => void;
   onMetrics?: (metric: VoiceMetric) => void;
@@ -173,7 +173,7 @@ export class GeminiVoiceSession {
     wsURL.protocol = wsURL.protocol === 'https:' ? 'wss:' : 'ws:';
     this.socket = new WebSocket(wsURL);
     this.options.onStatus('Connecting to Gemini Live…');
-    this.socket.onopen = () => this.socket?.send(JSON.stringify({ type: 'auth', token: this.options.token }));
+    this.socket.onopen = () => this.socket?.send(JSON.stringify({ type: 'auth', token: this.options.token, locale: this.options.locale || 'en-IN' }));
     this.socket.onerror = () => { this.options.onError('Native voice connection failed. Local transcript mode remains available.'); this.cleanupAudio(); };
     this.socket.onclose = () => { if (!this.stopped) this.options.onStatus('Gemini Live disconnected'); this.cleanupAudio(); };
     this.socket.onmessage = event => {

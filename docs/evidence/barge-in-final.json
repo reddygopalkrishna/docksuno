@@ -1,0 +1,117 @@
+{
+  "verified_at": "2026-12-05T16:08:24.663769+00:00",
+  "updated_at": "2026-12-05T16:09:41.177225+00:00",
+  "provider": "developer",
+  "model": "gemini-4-live",
+  "database": "firestore-emulator",
+  "verified": true,
+  "stage": "complete",
+  "provider_verified": true,
+  "workflow_verified": true,
+  "native_microphone_verified": false,
+  "input_mode": "audio_fixtures",
+  "native_readback_verified": true,
+  "receipt_id": "16bbdc67b8d147c7981a0595e6cb4501",
+  "delivery_id": "LIVE-SMOKE-c6ad8e676f89",
+  "receipt_number": "RCV-16BBDC67B8",
+  "case_id": "CASE-16BBDC67B8",
+  "reversed": true,
+  "clarification_used": false,
+  "interruptions": 1,
+  "readback_busy_retries": 1,
+  "metrics": [
+    {
+      "name": "connection_to_first_audio_ms",
+      "value": 1546.5,
+      "scope": "session_greeting"
+    }
+  ],
+  "audio_bytes": 2593448,
+  "audio_tail_ms": 3000,
+  "event_counts": {
+    "status": 2,
+    "metrics": 1,
+    "audio": 212,
+    "transcript": 63,
+    "turn_complete": 6,
+    "receipt": 4,
+    "interrupted": 1,
+    "warning": 1,
+    "readback_start": 1,
+    "readback_audio_end": 1,
+    "readback_complete": 1
+  },
+  "latest_receipt": {
+    "revision": 3,
+    "status": "readback_ready",
+    "lines": [
+      {
+        "line_id": "tea",
+        "received": 98,
+        "damaged": 2,
+        "saleable": 96,
+        "missing": 2
+      },
+      {
+        "line_id": "biscuits",
+        "received": 40,
+        "damaged": 0,
+        "saleable": 40,
+        "missing": 0
+      }
+    ]
+  },
+  "final_receipt": {
+    "id": "16bbdc67b8d147c7981a0595e6cb4501",
+    "revision": 3,
+    "status": "reversed"
+  },
+  "limitations": [
+    "Actual microphone capture and acoustic noise performance require a separate device test",
+    "Automated API review simulates human actions",
+    "Synthetic test receipt and audit records remain visible"
+  ],
+  "source_report_sha256": "3a077309f0f152fff72100cb943cff83ec3c68c4dda18b6ef73f559610b31222",
+  "fixtures": {
+    "initial": {
+      "filename": "clarified-initial.wav",
+      "sha256": "a2c3051082a677bf81ba0b3c349c85ba559dff4f4e089b1a8a2f47270f9c3df6"
+    },
+    "correction": {
+      "filename": "clarified-correction.wav",
+      "sha256": "8ec40f2fd1ab5f19be904cabdd76788452c1270ed74190ab4cffa249301c57f5"
+    }
+  },
+  "completed_transcripts": [
+    {
+      "stage": "waiting_for_greeting",
+      "speaker": "assistant",
+      "text": "Hello! When you're ready to report the counts, please state the full product name first, followed by the received and damaged quantities. For this delivery, please make sure to use the exact names: Assam Tea and Butter Biscuits. Let me know what you have when you're ready!"
+    },
+    {
+      "stage": "waiting_for_initial_counts",
+      "speaker": "operator",
+      "text": "For Assam Tea, received 98 cartons, 5 damaged. For Butter Biscuits, received 40 cartons, 0 damaged."
+    },
+    {
+      "stage": "waiting_for_corrected_counts",
+      "speaker": "assistant",
+      "text": "I've updated the counts for you. For Assam Tea,"
+    },
+    {
+      "stage": "waiting_for_corrected_counts",
+      "speaker": "operator",
+      "text": "Correction for Assam Tea, received 98 cartons, 2 damaged, not 5. Butter Biscuits remains 40 received, 0 damaged."
+    },
+    {
+      "stage": "waiting_for_native_readback",
+      "speaker": "assistant",
+      "text": "The counts have been corrected. Assam Tea is now set to 98 received with 2 damaged, and Butter Biscuits remain at 40 received with 0 damaged. Please review these details and tap confirmation in the UI when you're ready."
+    },
+    {
+      "stage": "waiting_for_native_readback",
+      "speaker": "assistant",
+      "text": "PO 4821, delivery LIVE-SMOKE-c6ad8e676f89, revision 3. Assam Tea: 98 received, 2 damaged; 96 saleable, 2 quarantined and 2 missing. Butter Biscuits: 40 received, 0 damaged; 40 saleable, 0 quarantined and 0 missing. Check these counts, then tap Confirm. Inventory has not been changed."
+    }
+  ]
+}
