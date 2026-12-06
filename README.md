@@ -7,7 +7,8 @@ Voice-assisted warehouse receiving with revision-bound confirmation, supervisor 
 Requirements: Docker Desktop running, Node.js 22+ with npm, Python and [uv](https://docs.astral.sh/uv/). The Google emulator container includes its required Java runtime; no host Java/Firebase CLI installation or Cloud Billing is needed.
 
 ```sh
-cd /Users/reddygopalkrishna/code/Hack2Skill/docksuno
+git clone https://github.com/reddygopalkrishna/docksuno.git
+cd docksuno
 ./scripts/dev.sh
 ```
 
